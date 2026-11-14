@@ -309,6 +309,7 @@ dependencies = [
  "clap",
  "clap_complete",
  "hidapi",
+ "libc",
  "serde",
  "serde_json",
 ]

@@ -1,5 +1,7 @@
 use std::fmt;
 use std::ops::Deref;
+use std::thread::sleep;
+use std::time::{Duration, Instant};
 
 use anyhow::{bail, Context, Result};
 use hidapi::{HidApi, HidDevice};
@@ -67,6 +69,11 @@ const MIN_VALID_PROFILE_COUNT: u8 = 1;
 
 const HID_READ_TIMEOUT_MS: i32 = 1000;
 const HID_RESPONSE_RETRIES: usize = 8;
+const HID_DRAIN_QUIET_MS: i32 = 10;
+
+/// How long a switch waits for the keyboard to report the new profile as active.
+const ACTIVATION_TIMEOUT: Duration = Duration::from_secs(3);
+const ACTIVATION_POLL_INTERVAL: Duration = Duration::from_millis(50);
 
 /// An 8-byte HID feature report packet sent to the keyboard to issue a command.
 ///
@@ -471,10 +478,15 @@ impl Keyboard {
         // Drain buffered stale input reports accumulated from previous commands
         // or invocations (e.g. repeated waybar polling leaves slot-probe timeouts
         // and profile-changed notifications in the kernel HID buffer).
+        // The keyboard sometimes sends a response twice, the copy a moment after the
+        // original. Draining only what is already buffered misses that copy, the next
+        // command then takes it for its own response and every later response is off by
+        // one (a listing repeats each name or shifts them across slots). So drain until
+        // the keyboard has been quiet for HID_DRAIN_QUIET_MS.
         let mut drain_buf = vec![0u8; self.protocol.response_size()];
         while self
             .device
-            .read_timeout(&mut drain_buf, 0)
+            .read_timeout(&mut drain_buf, HID_DRAIN_QUIET_MS)
             .is_ok_and(|n| n > 0)
         {}
         self.device
@@ -631,19 +643,51 @@ impl Keyboard {
         self.send_for_profile(Command::ActivateProfile, index)?;
         self.send_for_profile(Command::ReloadProfile, index)?;
         let number = ProfileNumber::from(index);
+        self.wait_until_active(number)?;
         let name = self.profile_name(index).unwrap_or_default();
         let switched = Profile::new(number, true, name);
         Ok(switched)
     }
 
+    /// Block until the keyboard reports `target` as its runtime-active profile.
+    ///
+    /// The keyboard reloads the profile after `ReloadProfile` returns. Until it has,
+    /// it still reports the previous profile and answers further commands late or not
+    /// at all, so the next invocation (or a hook firing right after this one) would
+    /// see a stale profile and switch again, or find no profiles at all.
+    fn wait_until_active(&self, target: ProfileNumber) -> Result<()> {
+        let deadline = Instant::now() + ACTIVATION_TIMEOUT;
+        loop {
+            if let Ok(active) = self.active_profile() {
+                if active == target {
+                    return Ok(());
+                }
+            }
+            if Instant::now() >= deadline {
+                bail!(
+                    "keyboard did not report profile {target} as active within {} ms",
+                    ACTIVATION_TIMEOUT.as_millis()
+                );
+            }
+            sleep(ACTIVATION_POLL_INTERVAL);
+        }
+    }
+
     /// Bounds-check, initialise, activate, and reload the given profile.
     ///
-    /// Returns the profile that was switched to, including its name.
+    /// Returns the profile that was switched to, including its name. A profile that is
+    /// already active is not activated again: every activation reloads the keyboard,
+    /// which drops keys held at that moment.
     pub fn switch_to(&self, profile: ProfileNumber) -> Result<Profile> {
         let count = self.profile_count()?;
         let index = ProfileIndex::try_from(profile)?;
         if index.slot >= count {
             bail!("Profile {profile} does not exist (keyboard has {count} profiles)");
+        }
+        if self.active_profile()? == profile {
+            let name = self.profile_name(index).unwrap_or_default();
+            let unchanged = Profile::new(profile, true, name);
+            return Ok(unchanged);
         }
         self.activate(index)
     }

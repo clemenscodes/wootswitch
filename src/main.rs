@@ -1,11 +1,15 @@
 mod keyboard;
 
-use anyhow::{anyhow, bail, Result};
+use anyhow::{anyhow, bail, Context, Result};
 use clap::{ArgGroup, CommandFactory, Parser, Subcommand};
 use clap_complete::{generate, Shell};
 use serde::Serialize;
 use serde_json::to_string;
-use std::io::stdout;
+use std::env;
+use std::fs::{File, OpenOptions};
+use std::io::{self, stdout};
+use std::os::fd::AsRawFd;
+use std::path::PathBuf;
 
 use keyboard::{Keyboard, ProfileListing, ProfileNumber};
 
@@ -84,6 +88,31 @@ fn waybar_output(listing: &ProfileListing) -> WaybarOutput {
     }
 }
 
+/// Takes an exclusive lock that serialises every invocation that talks to the keyboard.
+///
+/// Waybar polls `list --waybar` while window hooks run `switch`. Both share one HID
+/// interface, so without the lock one process reads the responses of the other and a
+/// poll lands in the middle of a profile reload, which leaves stale profiles, failed
+/// listings and a keyboard that stops sending keys until it is replugged.
+fn lock_keyboard() -> Result<File> {
+    let directory = env::var_os("XDG_RUNTIME_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(env::temp_dir);
+    let path = directory.join("wootswitch.lock");
+    let file = OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(&path)
+        .with_context(|| format!("Failed to open lock file {}", path.display()))?;
+    // SAFETY: flock only reads the descriptor, which `file` keeps open.
+    if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX) } != 0 {
+        let error = io::Error::last_os_error();
+        bail!("Failed to lock {}: {error}", path.display());
+    }
+    Ok(file)
+}
+
 fn main() -> Result<()> {
     let args = Args::parse();
 
@@ -93,6 +122,9 @@ fn main() -> Result<()> {
         generate(shell, &mut Args::command(), "wootswitch", &mut stdout());
         return Ok(());
     }
+
+    // Held until the process exits, so no other invocation talks to the keyboard meanwhile.
+    let _keyboard_lock = lock_keyboard()?;
 
     let api = hidapi::HidApi::new().map_err(|e| anyhow!("Failed to initialise HID API: {e}"))?;
     let keyboard = Keyboard::find(&api)?;
