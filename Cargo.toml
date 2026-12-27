@@ -29,7 +29,7 @@ clap = { version = "=4.6.6", features = ["derive"] }
 clap_complete = "=4.6.0"
 domain_driven_design_core = { git = "https://github.com/clemenscodes/ddd" }
 hidapi = "=2.6.5"
-rust_harness_gates = { git = "ssh://git@github.com/clemenscodes/rust-harness-gates" }
+rust_harness_gates = { git = "https://github.com/clemenscodes/rust-harness-gates" }
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = "=1.0.157"
 wootswitch_application = { path = "crates/wootswitch/application" }

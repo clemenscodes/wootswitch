@@ -1,7 +1,6 @@
 {
   craneLibrary,
   installShellFiles,
-  lib,
   name,
   pkg-config,
   source,
@@ -9,10 +8,6 @@
 }:
 let
   workspace = craneLibrary.crateNameFromCargoToml { cargoToml = "${source}/Cargo.toml"; };
-  separator = "\n[[package]]\n";
-  isPublic = section: !(lib.hasInfix "git+ssh://" section);
-  lockSections = lib.splitString separator (builtins.readFile "${source}/Cargo.lock");
-  publicLock = lib.concatStringsSep separator (lib.filter isPublic lockSections);
 in
 craneLibrary.buildPackage {
   inherit (workspace) version;
@@ -20,11 +15,6 @@ craneLibrary.buildPackage {
   src = source;
   strictDeps = true;
   doCheck = false;
-  cargoArtifacts = null;
-  cargoVendorDir = craneLibrary.vendorCargoDeps { cargoLockContents = publicLock; };
-  postPatch = ''
-    sed -i '/^  "gates",$/d' Cargo.toml
-  '';
   cargoExtraArgs = "--package ${name}";
   nativeBuildInputs = [
     installShellFiles

@@ -94,8 +94,8 @@ The flake builds the program, its completions included:
 nix build github:clemenscodes/wootswitch
 ```
 
-Cargo itself and the development shell also need the gates of this repository, which are private, so
-they work only with access to `rust-harness-gates` over SSH.
+In the development shell, `cargo build --release --package wootswitch_presentation_command_line` builds
+the program alone.
 
 ## udev rules
 
