@@ -1,0 +1,16 @@
+[package]
+name = "wootswitch_core_profile"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The profiles of a keyboard: their slots, their names, their listing and the selection of one."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+domain_driven_design_core.workspace = true

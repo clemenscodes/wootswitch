@@ -1,0 +1,27 @@
+[package]
+name = "wootswitch_presentation_command_line"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The command line of Wootswitch: it lists the profiles of a Wooting keyboard and switches between them."
+
+[[bin]]
+name = "wootswitch"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+clap.workspace = true
+clap_complete.workspace = true
+domain_driven_design_core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wootswitch_application.workspace = true
+wootswitch_infrastructure_clock_standard_library.workspace = true
+wootswitch_infrastructure_keyboard_human_interface_device.workspace = true
+
+[dev-dependencies]
+wootswitch_application = { workspace = true, features = ["fixture"] }

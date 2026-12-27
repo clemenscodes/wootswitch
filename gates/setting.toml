@@ -1,0 +1,4 @@
+[languages]
+"hidapi" = ["HidApi", "HidDevice", "HidError", "DeviceInfo", "InitializationError", "InvalidZeroSizeData", "device_list", "hidapi", "open_device", "product_string", "read_timeout", "send_feature_report", "usage_page", "vendor_id"]
+"clap" = ["group"]
+"std" = ["finish_non_exhaustive", "unlock"]

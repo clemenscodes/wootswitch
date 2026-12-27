@@ -1,0 +1,21 @@
+$schema: '../../../../../.moon/cache/schemas/project.json'
+
+id: 'wootswitch_infrastructure_keyboard_human_interface_device'
+language: 'rust'
+stack: 'systems'
+layer: 'library'
+tags: ['crate', 'wootswitch', 'infrastructure']
+
+dependsOn:
+  - 'wootswitch_application'
+  - 'wootswitch_core_firmware'
+
+workspace:
+  inheritedTasks:
+    exclude: ['nix/build/crate', 'nix/build/coverage', 'pure']
+
+tasks:
+  cargo/crate:
+    command: 'cargo test --release --locked --tests --package $project'
+    options:
+      mergeArgs: 'replace'

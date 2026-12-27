@@ -1,0 +1,10 @@
+$schema: '../../../../../.moon/cache/schemas/project.json'
+
+id: 'wootswitch_infrastructure_clock_standard_library'
+language: 'rust'
+stack: 'systems'
+layer: 'library'
+tags: ['crate', 'wootswitch', 'infrastructure']
+
+dependsOn:
+  - 'wootswitch_application'

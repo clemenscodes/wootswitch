@@ -1,0 +1,67 @@
+$schema: './.moon/cache/schemas/project.json'
+id: 'workspace'
+taskOptions:
+  outputStyle: 'stream'
+  runFromWorkspaceRoot: true
+tasks:
+  toolchain:
+    toolchain: 'system'
+    command: 'noop'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/rust-toolchain.toml'
+      - '/nix/flake/default.nix'
+      - '/nix/flake/overlays/**/*'
+      - '/nix/flake/devShells/wootswitch/**/*'
+      - '/nix/flake/packages/**/*'
+  cargo_setting:
+    toolchain: 'system'
+    command: 'noop'
+    inputs:
+      - '/Cargo.toml'
+      - '/Cargo.lock'
+      - '/.cargo/**/*'
+      - '/.config/nextest.toml'
+  flake:
+    toolchain: 'system'
+    command: 'noop'
+    deps:
+      - target: '#crate:documents'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/flake.nix'
+      - '/flake.lock'
+      - '/nix/**/*.nix'
+  nix/build/gates:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.gates'
+    inputs:
+      - '/.cargo/**/*'
+      - '/.claude/**/*'
+      - '/.config/**/*'
+      - '/.envrc'
+      - '/.github/**/*'
+      - '/.gitignore'
+      - '/.moon/**/*'
+      - '!/.moon/cache/**'
+      - '/.taplo/**/*'
+      - '/.taplo.toml'
+      - '/.vscode/**/*'
+      - '/CLAUDE.md'
+      - '/Cargo.lock'
+      - '/Cargo.toml'
+      - '/crates/**/*'
+      - '/README.md'
+      - '/docs/**/*'
+      - '/flake.lock'
+      - '/flake.nix'
+      - '/gates/**/*'
+      - '/moon.yml'
+      - '/nix/**/*'
+      - '/rust-toolchain.toml'
+      - '/rustfmt.toml'
+  ci:
+    inputs: []
+    deps:
+      - 'nix/build/gates'

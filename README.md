@@ -1,10 +1,10 @@
 # wootswitch
 
-A Rust CLI for switching Wooting keyboard profiles directly via HID — no Wootility required.
+A Rust CLI for switching Wooting keyboard profiles directly via HID, without Wootility.
 
 ## Usage
 
-```
+```text
 wootswitch [OPTIONS] [COMMAND]
 
 Commands:
@@ -46,15 +46,15 @@ wootswitch switch --previous
 # Plain text profile name for scripts
 wootswitch --current
 
-# Waybar JSON — current profile with full tooltip
+# Waybar JSON with the current profile with full tooltip
 wootswitch list --waybar
 ```
 
 `wootswitch list` output:
 
-```
-* Profile 1 — Coding (current)
-  Profile 2 — CS2
+```text
+* Profile 1: Coding (current)
+  Profile 2: CS2
 ```
 
 ## Supported devices
@@ -88,18 +88,21 @@ without root, and installs shell completions for bash, zsh, and fish.
 
 ### From source
 
-Requires Rust (see `rust-toolchain.toml`) and `libudev`.
+The flake builds the program, its completions included:
 
 ```sh
-cargo build --release
+nix build github:clemenscodes/wootswitch
 ```
+
+The lock file pins the gates of this repository, so Nix and Cargo both need access to
+`rust-harness-gates` over SSH.
 
 ## udev rules
 
 Raw HID access to Wooting devices requires a udev rule. The NixOS module installs this
 automatically. For other distributions, add:
 
-```
+```text
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="31e3", TAG+="uaccess"
 ```
 
@@ -118,18 +121,17 @@ Then reload rules: `sudo udevadm control --reload && sudo udevadm trigger`.
 }
 ```
 
-`wootswitch list --waybar` emits JSON — Waybar reads `text` for the bar label and
+`wootswitch list --waybar` emits JSON. Waybar reads `text` for the bar label and
 `tooltip` for the hover popup automatically when `return-type` is `json`:
 
 ```json
 {
   "text": "Coding",
-  "tooltip": "* Profile 1 — Coding (current)\n  Profile 2 — CS2",
+  "tooltip": "* Profile 1: Coding (current)\n  Profile 2: CS2",
   "class": "profile-1",
   "alt": "Coding"
 }
 ```
-
 
 Style by profile in `style.css`:
 
@@ -138,9 +140,13 @@ Style by profile in `style.css`:
 #custom-wootswitch.profile-2 { color: #ff6b6b; }
 ```
 
-
 ## Protocol
 
-See [`docs/hid-protocol.md`](docs/hid-protocol.md) for a full account of the reverse-engineered
-Wooting HID wire protocol, including packet format, command IDs, ARM vs. Standard differences,
-and the profile switching sequence.
+[The book of `wootswitch_core_firmware`](crates/wootswitch/core/firmware/README.md) documents the HID
+protocol of the keyboards: the packets, the responses, the instruction codes, the differences between the
+two firmware variants and the sequence of a switch.
+
+## Development
+
+`CLAUDE.md` and the documents in `docs` state the rules of this repository. `nix develop` opens the
+shell with every tool, and `moon ci --downstream deep --include-relations` judges the tree.

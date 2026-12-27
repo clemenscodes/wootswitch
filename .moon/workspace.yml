@@ -1,0 +1,25 @@
+$schema: './cache/schemas/workspace.json'
+
+telemetry: false
+
+vcs:
+  defaultBranch: 'main'
+  client: 'git'
+
+projects:
+  - 'moon.yml'
+  - 'crates/**/moon.yml'
+
+pipeline:
+  syncProjects: false
+  syncWorkspace: false
+
+constraints:
+  enforceLayerRelationships: true
+  tagRelationships:
+    domain: ['domain']
+    application: ['application', 'domain']
+    infrastructure: ['infrastructure', 'application', 'domain']
+    presentation: ['presentation', 'application', 'infrastructure']
+    nostd: ['nostd']
+    wootswitch: ['wootswitch']

@@ -1,0 +1,10 @@
+$schema: '../../../../.moon/cache/schemas/project.json'
+
+id: 'wootswitch_core_firmware'
+language: 'rust'
+stack: 'systems'
+layer: 'library'
+tags: ['crate', 'wootswitch', 'domain']
+
+dependsOn:
+  - 'wootswitch_core_profile'

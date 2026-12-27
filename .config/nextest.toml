@@ -1,0 +1,14 @@
+[profile.default]
+default-filter = "not package(=wootswitch_infrastructure_keyboard_human_interface_device)"
+
+[profile.debug]
+fail-fast = true
+failure-output = "immediate"
+status-level = "pass"
+slow-timeout = { period = "20s", terminate-after = 1 }
+
+[profile.release]
+fail-fast = false
+failure-output = "immediate-final"
+status-level = "all"
+slow-timeout = { period = "20s", terminate-after = 1 }

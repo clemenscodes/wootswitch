@@ -1,0 +1,12 @@
+$schema: '../../../../.moon/cache/schemas/project.json'
+
+id: 'wootswitch_presentation_command_line'
+language: 'rust'
+stack: 'systems'
+layer: 'application'
+tags: ['crate', 'wootswitch', 'presentation']
+
+dependsOn:
+  - 'wootswitch_application'
+  - 'wootswitch_infrastructure_clock_standard_library'
+  - 'wootswitch_infrastructure_keyboard_human_interface_device'

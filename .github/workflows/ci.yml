@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    runs-on: self-hosted
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: restore moon cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            .moon/cache
+            !.moon/cache/locks
+          key: moon-${{ github.run_id }}
+          restore-keys: moon-
+
+      - name: gates
+        run: nix develop --command moon ci --downstream deep --include-relations
+
+      - name: save moon cache
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            .moon/cache
+            !.moon/cache/locks
+          key: moon-${{ github.run_id }}

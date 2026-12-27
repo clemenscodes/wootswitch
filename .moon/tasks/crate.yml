@@ -1,0 +1,132 @@
+$schema: '../cache/schemas/tasks.json'
+
+inheritedBy:
+  tags: ['crate']
+
+taskOptions:
+  outputStyle: 'stream'
+  runFromWorkspaceRoot: true
+
+tasks:
+  sources:
+    toolchain: 'system'
+    command: 'noop'
+    inputs: &source_inputs
+      - 'Cargo.toml'
+      - '*.rs'
+      - 'src/**/*'
+    deps:
+      - target: '^production:sources'
+        cacheStrategy: 'hash'
+
+  documents:
+    toolchain: 'system'
+    command: 'noop'
+    inputs:
+      - 'README.md'
+      - 'assets/**/*'
+      - 'book.toml'
+      - 'docs/**/*'
+      - 'moon.yml'
+      - 'nix/**/*'
+      - 'tests/**/*'
+
+  nix/build/crate:
+    toolchain: 'system'
+    options:
+      runInCI: false
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.$project'
+    deps:
+      - target: '~:sources'
+        cacheStrategy: 'hash'
+      - target: '^development:sources'
+        cacheStrategy: 'hash'
+      - target: 'workspace:flake'
+        cacheStrategy: 'hash'
+      - target: 'workspace:cargo_setting'
+        cacheStrategy: 'hash'
+    inputs: &test_inputs
+      - 'Cargo.toml'
+      - '*.rs'
+      - 'src/**/*'
+      - 'tests/**/*'
+
+  nix/build/coverage:
+    toolchain: 'system'
+    options:
+      runInCI: false
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.coverage-$project'
+    deps:
+      - target: '~:sources'
+        cacheStrategy: 'hash'
+      - target: '^development:sources'
+        cacheStrategy: 'hash'
+      - target: 'workspace:flake'
+        cacheStrategy: 'hash'
+      - target: 'workspace:cargo_setting'
+        cacheStrategy: 'hash'
+    inputs: *test_inputs
+
+  cargo/build/crate:
+    toolchain: 'system'
+    command: 'cargo build --release --locked --package $project'
+    env:
+      CARGO_TARGET_DIR: '$workspaceRoot/target/moon/crate'
+    options:
+      envOverride: true
+    deps:
+      - target: '~:sources'
+        cacheStrategy: 'hash'
+      - target: 'workspace:toolchain'
+        cacheStrategy: 'hash'
+      - target: 'workspace:cargo_setting'
+        cacheStrategy: 'hash'
+    inputs: *source_inputs
+
+  cargo/crate:
+    toolchain: 'system'
+    command: 'cargo nextest run --cargo-profile release --profile release --locked --package $project --no-tests=warn'
+    env:
+      CARGO_TARGET_DIR: '$workspaceRoot/target/moon/crate'
+      NEXTEST_SHOW_PROGRESS: 'counter'
+    options:
+      envOverride: true
+    deps:
+      - target: '~:cargo/build/crate'
+        cacheStrategy: 'hash'
+      - target: '^development:sources'
+        cacheStrategy: 'hash'
+    inputs: *test_inputs
+
+  cargo/coverage:
+    toolchain: 'system'
+    command: 'gates coverage $project'
+    env:
+      CARGO_TARGET_DIR: '$workspaceRoot/target/moon/coverage'
+      NEXTEST_SHOW_PROGRESS: 'counter'
+    options:
+      envOverride: true
+    deps:
+      - target: '~:sources'
+        cacheStrategy: 'hash'
+      - target: '^development:sources'
+        cacheStrategy: 'hash'
+      - target: 'workspace:toolchain'
+        cacheStrategy: 'hash'
+      - target: 'workspace:cargo_setting'
+        cacheStrategy: 'hash'
+    inputs: *test_inputs
+
+  pure:
+    options:
+      runInCI: false
+    inputs: []
+    deps:
+      - '~:nix/build/crate'
+      - '~:nix/build/coverage'
+
+  ci:
+    inputs: []
+    deps:
+      - '~:cargo/crate'
+      - '~:cargo/coverage'

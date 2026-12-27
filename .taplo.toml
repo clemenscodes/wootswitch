@@ -1,0 +1,5 @@
+[[rule]]
+include = ["**/Cargo.toml"]
+
+[rule.schema]
+path = ".taplo/cargo.schema.json"

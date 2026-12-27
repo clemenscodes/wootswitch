@@ -1,0 +1,22 @@
+[package]
+name = "wootswitch_infrastructure_keyboard_human_interface_device"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The keyboard of Wootswitch as a human interface device."
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+domain_driven_design_core.workspace = true
+hidapi.workspace = true
+wootswitch_application.workspace = true
+wootswitch_core_firmware.workspace = true
+
+[dev-dependencies]
+wootswitch_application = { workspace = true, features = ["fixture"] }
