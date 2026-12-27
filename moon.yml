@@ -41,7 +41,6 @@ tasks:
       - '/.claude/**/*'
       - '/.config/**/*'
       - '/.envrc'
-      - '/.github/**/*'
       - '/.gitignore'
       - '/.moon/**/*'
       - '!/.moon/cache/**'
