@@ -69,7 +69,34 @@
         "crane": "crane",
         "flake-parts": "flake-parts",
         "nixpkgs": "nixpkgs",
+        "rust-harness-gates": "rust-harness-gates",
         "rust-overlay": "rust-overlay"
+      }
+    },
+    "rust-harness-gates": {
+      "inputs": {
+        "crane": [
+          "crane"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": [
+          "rust-overlay"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798382228,
+        "narHash": "sha256-7JGVHKoFY6TZzx20Ti8miv9GZIzP29U0lf8w+WG76Nc=",
+        "owner": "clemenscodes",
+        "repo": "rust-harness-gates",
+        "rev": "5f6896ab7536415c93f065a0f9cdf6bd2ffebe66",
+        "type": "github"
+      },
+      "original": {
+        "owner": "clemenscodes",
+        "repo": "rust-harness-gates",
+        "type": "github"
       }
     },
     "rust-overlay": {

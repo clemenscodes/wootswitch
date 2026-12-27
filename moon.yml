@@ -55,7 +55,7 @@ tasks:
       - '/docs/**/*'
       - '/flake.lock'
       - '/flake.nix'
-      - '/gates/**/*'
+      - '/gates.toml'
       - '/moon.yml'
       - '/nix/**/*'
       - '/rust-toolchain.toml'
