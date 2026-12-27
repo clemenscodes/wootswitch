@@ -100,7 +100,20 @@ environment of its command in its `env`, never inline in the command.
 The environment the tests of a crate need is set in the `env` of its tasks in its `moon.yml`, and is
 the environment its `nix/default.nix` names in its attribute `check`. An end-to-end crate is one the
 `default-filter` of `.config/nextest.toml` leaves out as `package(=<crate>)`. Only that filter
-states it: the checks of the flake, the coverage and the gate `test` read it there.
+states it: the checks of the flake, the coverage and the gates `test` and `pipeline` read it there. The shared
+task `cargo/crate` passes for such a crate and runs no test, so its `moon.yml` names the command
+of that task itself. The runner `NATIVE_TEST_RUNNER` of the dev shell bounds the time of every test,
+and `mergeArgs: 'replace'` drops the arguments of the shared command:
+
+```yaml
+tasks:
+  cargo/crate:
+    command: 'cargo test --release --locked --tests --package $project'
+    env:
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: '${NATIVE_TEST_RUNNER}'
+    options:
+      mergeArgs: 'replace'
+```
 
 A crate built without the standard library, tagged `nostd`, names `cargo/compilation/web_assembly`
 in its own `moon.yml` and in its `ci`, which runs `cargo check --release --locked --target
@@ -169,18 +182,19 @@ depend on `domain_driven_design_infrastructure_repository_memory`.
 | `ubiquitous-language` | a book `docs/UBIQUITOUS_LANGUAGE.md` that differs from what `gates book` prints from the `vocabulary.toml` |
 | `participle` | a term whose head, its last word, is a participle; a noun of a product that ends in -ing or -ed, such as `Posting`, joins `nouns` in `gates.toml` |
 | `unused-term` | a term no package name and no identifier of production code spells |
+| `embedding` | a file outside `src` that a source embeds with `include_str!` or its like and that the `nix/default.nix` of the crate names neither in `compilationPaths` nor, where only a test embeds it, in `testPaths`; Cargo finds such a file and the build of Nix does not |
 | `sibling` | sibling directories, crates or modules whose names begin with the same word, but for the families directly under `crates` |
 | `verb` | a function named for a thing whose body is no getter |
 | `word` | in every file of the tree but the foreign schemas in `.taplo`, a text or a name that contains a word that is wrong in every technical text, and in Rust, Nix and shell a name, the names of tests included, that contains a word `docs/STYLE.md` refuses |
 | `error` | a type named `Error`, `use crate::Error`, a text field such as `reason` in an error, an opaque `Box<dyn Error>`, a text made from an error and stored |
 | `signature` | an `as` cast outside `From` or `TryFrom`, a function that returns a `Result` and is not named `try_`, a numeric literal with a suffix or underscores, lower-case hexadecimal |
 | `interface` | a glob import, a `pub use` past its own child, a `pub use` of another crate's item, a second publication of what a child published |
-| `test` | a source that starts a program or names a library behind infrastructure in a crate that is not end-to-end, a test attribute anywhere but in front of the module `tests` at the bottom, a file under `tests` outside `tests/assets` and the suites a profile of `.config/nextest.toml` selects by `binary(~<suite>)`, a decision inside a `src/main.rs`, a module that reaches the `tests` of the crate root, the feature `fixture` enabled outside `[dev-dependencies]` |
+| `test` | a source that starts a program or names a library behind infrastructure in a crate that is not end-to-end, a test attribute anywhere but in front of the module `tests` at the bottom, a file under `tests` outside `tests/assets` and the suites a profile of `.config/nextest.toml` selects by `binary(~<suite>)`, a decision inside the entry of a program, its `src/main.rs` or the `src/lib.rs` of a `cdylib`, a module that reaches the `tests` of the crate root, the feature `fixture` enabled outside `[dev-dependencies]` |
 | `layer` | a type whose `type Layer` is not the layer its path gives, a tag of moon that is not that layer, and a production dependency that points outward |
 | `adapter` | a production dependency on an adapter from a crate that is neither an adapter nor a program |
 | `dependencies` | a member of the workspace that is no crate, a crate that is no member, a crate without a `moon.yml`, a `dependsOn` that does not name exactly the path dependencies of its `Cargo.toml` with their scope |
 | `crate-name` | a package name or a moon `id` that is not the path under `crates` with `/` replaced by `_` |
-| `pipeline` | a check of the flake no task builds, a task that names a check the flake does not have, a root task missing from the root `ci` or one that leaves out an entry of the root |
+| `pipeline` | a check of the flake no task builds, a task that names a check the flake does not have, a root task missing from the root `ci` or one that leaves out an entry of the root, an end-to-end crate whose task `cargo/crate` runs no test |
 | `outputs` | an output of the flake `docs/OUTPUTS.md` does not state, and a row of an output that is gone |
 | `book` | a book that does not build or draws a warning, a page its summary names that does not exist, a page its summary leaves out or names twice |
 
@@ -189,7 +203,7 @@ The tasks of a crate refuse the rest:
 | Task | What it refuses |
 |---|---|
 | `<crate>:cargo/crate` | a crate that does not build, and a test of it that fails |
-| `<crate>:cargo/coverage` | a region of production code under the `src` of the crate that no test reaches; `src/main.rs` and the test module are not judged |
+| `<crate>:cargo/coverage` | a region of production code under the `src` of the crate that no test reaches; `src/main.rs`, the `src/lib.rs` of a `cdylib` and the test module are not judged |
 | `<crate>:cargo/compilation/<target>` | for a crate whose `nix/default.nix` names the attribute `compilationTargets`, a crate that does not compile for that target |
 
 Every rule has a case that breaks it in the tests of `rust-harness-gates`, with the finding it prints.

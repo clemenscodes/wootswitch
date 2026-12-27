@@ -69,8 +69,8 @@ serves today is wrong, however little it is.
   reports to the lead after each milestone, and never resets or throws away work; it backs work up
   under `refs/backup` and finishes it. Agents are ordered by the crate graph: whoever makes a broken
   base crate compile goes first.
-- **The gates live in `rust-harness-gates`, never here.** `Cargo.lock` pins them. A gate that is wrong
-  is changed there, and `gates/setting.toml` contains only what the owner admits for this repository.
+- **The gates live in `rust-harness-gates`, never here.** `flake.lock` pins them. A gate that is wrong
+  is changed there, and `gates.toml` contains only what the owner admits for this repository.
 - **Only a gate refuses.** In the code a failure is an error. The gate `word` enforces this.
 - **Every text a person reads is natural English** that sounds the way people speak.
 - **No document counts anything**: no number of tests, lines, crates, files or

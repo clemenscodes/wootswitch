@@ -17,5 +17,7 @@ workspace:
 tasks:
   cargo/crate:
     command: 'cargo test --release --locked --tests --package $project'
+    env:
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: '${NATIVE_TEST_RUNNER}'
     options:
       mergeArgs: 'replace'
