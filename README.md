@@ -94,8 +94,8 @@ The flake builds the program, its completions included:
 nix build github:clemenscodes/wootswitch
 ```
 
-The lock file pins the gates of this repository, so Nix and Cargo both need access to
-`rust-harness-gates` over SSH.
+Cargo itself and the development shell also need the gates of this repository, which are private, so
+they work only with access to `rust-harness-gates` over SSH.
 
 ## udev rules
 
