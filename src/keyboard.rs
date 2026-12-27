@@ -3,7 +3,7 @@ use std::ops::Deref;
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 use hidapi::{HidApi, HidDevice};
 use serde::Serialize;
 
