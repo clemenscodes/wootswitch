@@ -25,7 +25,7 @@ crate read that filter and run its tests through `cargo test` instead.
 A crate whose tests need more than Rust names it in the attribute `check` of its `nix/default.nix`: a
 function of the packages it names, called with `callPackage`, that yields the `inputs` its tests link
 and load, the `environment` they run in, the Cargo `features` they are built with and the `tools`
-its coverage runs, such as
+its build and its tests run, such as
 `{ postgresql }: { inputs = [ postgresql ]; environment = { DATABASE_PROGRAM = "${postgresql}/bin/postgres"; }; }`,
 which starts a real PostgreSQL for the tests of an adapter.
 

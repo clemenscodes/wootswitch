@@ -13,10 +13,9 @@ workspace = true
 path = "src/lib.rs"
 
 [dependencies]
-domain_driven_design_core.workspace = true
+domain_driven_design_application.workspace = true
 hidapi.workspace = true
 wootswitch_application.workspace = true
-wootswitch_core_firmware.workspace = true
 
 [dev-dependencies]
 wootswitch_application = { workspace = true, features = ["fixture"] }

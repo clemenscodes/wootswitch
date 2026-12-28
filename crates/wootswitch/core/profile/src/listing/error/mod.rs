@@ -1,5 +1,5 @@
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use std::fmt;
+use core::fmt;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
 pub enum ListingError {
@@ -23,6 +23,7 @@ impl core::error::Error for ListingError {}
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::string::ToString;
 
     #[test]
     fn the_absence_of_every_profile_reads_as_that_error() {

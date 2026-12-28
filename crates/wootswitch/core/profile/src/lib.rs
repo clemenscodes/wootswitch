@@ -1,13 +1,17 @@
+#![no_std]
+
+extern crate alloc;
+
 pub mod listing;
 pub mod name;
 pub mod selection;
 pub mod slot;
 
-use domain_driven_design_core::entity::Entity;
-use domain_driven_design_core::layer::{DomainLayer, Layer};
+use core::fmt;
+use domain_driven_design_application::entity::Entity;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
 use name::ProfileName;
 use slot::ProfileSlot;
-use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Profile {
@@ -55,6 +59,7 @@ impl fmt::Display for Profile {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::string::{String, ToString};
 
     #[test]
     fn a_profile_is_identified_by_its_slot_and_reads_as_its_ordinal_and_name() {

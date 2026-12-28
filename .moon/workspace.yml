@@ -18,8 +18,8 @@ constraints:
   enforceLayerRelationships: true
   tagRelationships:
     domain: ['domain']
-    application: ['application', 'domain']
-    infrastructure: ['infrastructure', 'application', 'domain']
+    application: ['domain']
+    infrastructure: ['infrastructure', 'application']
     presentation: ['presentation', 'application', 'infrastructure']
     nostd: ['nostd']
     wootswitch: ['wootswitch']

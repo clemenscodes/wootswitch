@@ -1,7 +1,7 @@
-use domain_driven_design_core::identifier::Identifier;
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
-use std::fmt;
+use core::fmt;
+use domain_driven_design_application::identifier::Identifier;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy, Default)]
 pub struct ProfileSlot {
@@ -41,6 +41,7 @@ impl fmt::Display for ProfileSlot {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::string::ToString;
 
     #[test]
     fn a_slot_counts_from_zero_and_its_ordinal_from_one() {

@@ -1,7 +1,10 @@
 use crate::Profile;
 use crate::name::ProfileName;
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use std::fmt;
+use alloc::format;
+use alloc::string::String;
+use alloc::vec::Vec;
+use core::fmt;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum SelectionError {
@@ -62,6 +65,7 @@ impl core::error::Error for SelectionError {}
 mod tests {
     use super::*;
     use crate::slot::ProfileSlot;
+    use alloc::string::ToString;
 
     #[test]
     fn every_error_of_a_selection_reads_as_what_is_wrong_with_it() {

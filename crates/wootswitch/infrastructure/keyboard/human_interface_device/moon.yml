@@ -8,7 +8,6 @@ tags: ['crate', 'wootswitch', 'infrastructure']
 
 dependsOn:
   - 'wootswitch_application'
-  - 'wootswitch_core_firmware'
 
 workspace:
   inheritedTasks:

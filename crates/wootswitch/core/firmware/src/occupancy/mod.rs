@@ -1,6 +1,7 @@
 use crate::response::Response;
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
+use alloc::string::String;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
 use wootswitch_core_profile::name::ProfileName;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -41,6 +42,7 @@ impl From<&Response> for SlotOccupancy {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::vec;
 
     mod fixture {
         use super::*;

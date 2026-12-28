@@ -1,5 +1,5 @@
 use crate::listing::ListingText;
-use domain_driven_design_core::layer::{Layer, PresentationLayer};
+use domain_driven_design_application::layer::{Layer, PresentationLayer};
 use serde::Serialize;
 use wootswitch_application::listing::ProfileListing;
 

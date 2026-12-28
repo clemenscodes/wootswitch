@@ -3,6 +3,7 @@
 The profiles of a keyboard. A keyboard stores several profiles, each one in a numbered slot and with a
 name a person gave it. This crate states what a listing of them is and which profile a person means
 with a number, a name, `next` or `previous`. It knows nothing of the bytes a keyboard sends.
+It builds without the standard library, and only `wootswitch_application` names it.
 
 Its tests run with `cargo nextest run --profile debug -p wootswitch_core_profile`.
 

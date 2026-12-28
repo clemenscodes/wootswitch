@@ -31,11 +31,13 @@
 | Query Error Type | The type of the error a query ends with. |
 | Response Absence | The error of an instruction the keyboard gave no matching response to. |
 | Response Count | The number of responses a session reads for one instruction. |
+| Response Length | The number of bytes of a response, which an adapter reads at most. |
 | Response Limit | The time a read waits for the response to an instruction. |
 | Session | The exchange of instructions and responses over one connection. |
 | Session Error | The switcher error over the error of one connection. |
 | Slot Outcome | The active slot a session read, or the error of that read. |
 | Switch | The module of the command that switches the profile. |
+| Switch Error | The error of a switch whose selection matches no profile or more than one. |
 | Switcher | The module of the profile switcher. |
 | Switcher Error | The error of the profile switcher. |
 | Time Limit | The time a read or an activation takes at most. |

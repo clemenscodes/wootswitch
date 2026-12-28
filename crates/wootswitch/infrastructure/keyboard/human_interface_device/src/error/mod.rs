@@ -1,5 +1,5 @@
 use crate::lock::path::LockPath;
-use domain_driven_design_core::layer::{InfrastructureLayer, Layer};
+use domain_driven_design_application::layer::{InfrastructureLayer, Layer};
 use hidapi::HidError;
 use std::{fmt, io};
 

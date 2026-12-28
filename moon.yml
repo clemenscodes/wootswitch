@@ -23,6 +23,11 @@ tasks:
       - '/Cargo.lock'
       - '/.cargo/**/*'
       - '/.config/nextest.toml'
+  gates_setting:
+    toolchain: 'system'
+    command: 'noop'
+    inputs:
+      - '/gates.toml'
   flake:
     toolchain: 'system'
     command: 'noop'

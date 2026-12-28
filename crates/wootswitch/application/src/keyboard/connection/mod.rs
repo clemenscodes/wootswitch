@@ -1,8 +1,8 @@
-use domain_driven_design_core::port::DrivenPort;
+use crate::keyboard::firmware::Firmware;
+use crate::keyboard::packet::Packet;
+use crate::keyboard::response::Response;
+use domain_driven_design_application::port::DrivenPort;
 use std::time::Duration;
-use wootswitch_core_firmware::Firmware;
-use wootswitch_core_firmware::packet::Packet;
-use wootswitch_core_firmware::response::Response;
 
 pub trait Connection: DrivenPort {
     type KeyboardError;
@@ -11,5 +11,9 @@ pub trait Connection: DrivenPort {
 
     fn try_send_packet(&self, packet: &Packet) -> Result<(), Self::KeyboardError>;
 
-    fn try_read_response(&self, time_limit: Duration) -> Result<Response, Self::KeyboardError>;
+    fn try_read_response(
+        &self,
+        response_length: usize,
+        time_limit: Duration,
+    ) -> Result<Response, Self::KeyboardError>;
 }

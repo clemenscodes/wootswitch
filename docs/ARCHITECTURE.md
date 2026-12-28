@@ -6,25 +6,25 @@ states how code is written; this page states where it lives and what may reach w
 
 ## The layers
 
-Every type belongs to exactly one layer, and the crate `domain_driven_design_core` makes that
+Every type belongs to exactly one layer, and the crate `domain_driven_design_application` makes that
 a fact the compiler checks: a type implements `Layer` once, so a second layer on it is a conflicting
 implementation that does not compile.
 
 | Layer | What it is |
 |---|---|
-| domain | the model: its value objects, entities, aggregates, the rules of the business, and the ports through which it reaches the world |
-| application | the use cases, each a command or a query with its handler, run by application services that drive the domain through its ports and own the order of the steps |
+| domain | the core, the private model of its bounded context: its value objects, entities, aggregates and the rules of the business |
+| application | the use cases, each a command or a query with its handler, run by application services that drive the domain and own the order of the steps, and every port of the context |
 | infrastructure | the adapters that fill the ports: a database, the file system, the clock, the network, a process |
 | presentation | what a person or a program reaches: a command line, a page, the listener of a protocol, a window |
 
-An inner layer never names an outer one. The markers of `domain_driven_design_core` label the
+An inner layer never names an outer one, and only the application of a context names its core. The markers of `domain_driven_design_application` label the
 seams, and the graph of the crates is the wall, because a crate that is no dependency cannot be
 reached at all. moon enforces the layers through the tags of `docs/GATES.md`.
 
 ## Every concept is its building block
 
 Every concept is the building block of domain driven design that it is, and implements its trait
-from `domain_driven_design_core`. A layer marker alone is never enough.
+from `domain_driven_design_application`. A layer marker alone is never enough.
 
 | What the concept is | Its building block |
 |---|---|
@@ -39,8 +39,8 @@ from `domain_driven_design_core`. A layer marker alone is never enough.
 | a reaction of the application to an event | an `EventHandler`; events travel over an `EventBus` and are stored in an `EventStore`, both driven ports |
 | a flow over several aggregates | a `Saga`; the changes that commit together are a `WorkUnit` |
 | the side that is read | a `ReadModel`, updated by a `Projection` |
-| what a presentation shows | a `Presentation` with its `Model` and `View` |
-| the boundary of a domain | the crate of the concept is its bounded context, a core shared by several is the shared kernel, by their position in the tree; the translation between two is an `AntiCorruptionLayer` |
+| what a presentation shows | a `Presentation` with its `Model` and `View`; a caller hands over the `View`, and only the component makes its `Model` from it |
+| the boundary of a domain | the family is the bounded context; its application is what others see of it, and the translation between two contexts is an `AntiCorruptionLayer` in an adapter |
 
 A type that is one of these and does not implement its trait is a defect.
 
@@ -51,34 +51,39 @@ groups them, so a path and a name start with the family itself: `crates/ledger/c
 crate `ledger_core_account`. A technology knows no product.
 
 The family `domain_driven_design` is shared by every project, so it lives in the repository `ddd`, and
-the root `Cargo.toml` links its crates from there: `domain_driven_design_core` and
-`domain_driven_design_infrastructure_repository_memory`. They bring their own `vocabulary.toml`. The gates
+the root `Cargo.toml` links the crate `domain_driven_design_application` from there. It brings its own
+`vocabulary.toml`, and it is the one crate a core names beside the core of its own family. The gates
 live in the repository `rust-harness-gates`, an input of the flake, as `docs/GATES.md` states. Every
 member of the workspace is a crate under `crates`.
 
 ## The shape of every family
 
-Every family of crates has the same shape:
+Every family of crates is a bounded context, and every one has the same shape:
 
 - **`core` is the domain** of the family, a directory and not a crate. It has no head type. Every
   concept of a core is a crate of its own, named for its path, its concept in its `lib.rs`,
-  publishing only its ports and what crosses them, and reaching only the concepts before it. A
-  concept that only one other concept uses stays inside it as a module.
+  reaching only the concepts before it. A concept that only one other concept uses stays inside it
+  as a module. A core is private: only the application of the same family names it. It builds without
+  the standard library, `#![no_std]`, and names no other crate.
 - **`application` is one library, one crate.** It contains only the use cases, each built from the
-  core. Its `lib.rs` publishes only its ports and types of its own, and its parts are private
+  core. It publishes every port of the context, and no type of the core crosses one: the application
+  translates between the core and its own types. It names no crate but its core, so whatever
+  comes from outside, another context included, enters through a port. Its `lib.rs` publishes only its ports and types of its own, and its parts are private
   modules. It is never a bare anti-corruption layer that only passes types along: it implements its
   use cases. Each use case takes the driven ports it needs, runs its steps built from the core, and
   gives back an outcome in the application's own language. Every order of steps, decision, loop or
   composition of concepts of the core found in a presentation or an adapter is a use case and
   belongs to the application.
 - **`infrastructure` contains the adapters**, each a crate beneath the directory named for the port it fills,
-  `infrastructure/<port>/<tool>`.
+  `infrastructure/<port>/<tool>`. An adapter knows the port and the types that cross it, never a
+  core. An adapter that asks another context names the application of that context.
 - **`presentation` contains the programs**, each running the application in one setting. A presentation
-  is always a program and a library is never a presentation. A library that serves a program, such
-  as a composition of ports, is an adapter. No presentation reaches another presentation, and a
-  presentation reaches the application of its family and the adapters it composes, never a crate of
-  the core.
-- **A port takes care of one concept of the domain**, with as many methods as that concept needs.
+  is always a program and a library is never a presentation. A crate whose only `crate-type` is
+  `cdylib` is a program too: a foreign program loads it and enters it, such as a layer of Vulkan.
+  A library that serves a program, such as a composition of ports, is an adapter. No presentation
+  reaches another presentation, and a presentation reaches the application of its family and the
+  adapters it composes, never a crate of the core.
+- **A port takes care of one concept of its context**, with as many methods as that concept needs.
 
 The layer of a crate follows from its path alone: below `core` the domain, below `application` the
 application, below `infrastructure` the infrastructure, below `presentation` the presentation. A family that
@@ -86,7 +91,7 @@ needs an exception changes its tree, never this rule.
 
 ## The domain is its model and nothing else
 
-A crate of the domain contains data types, structures, enums, the rules of the business and its ports.
+A crate of the domain contains data types, structures, enums and the rules of the business.
 It does no IO and has no state between two calls. What it knows arrives as an input and leaves as
 an output, and the same inputs yield the same output every time. So a test of the domain needs no
 world, and every line of the domain is read through by its tests.
@@ -110,13 +115,13 @@ No crate outside an adapter names a technology. A second tool for the same port 
 beside the first, and no caller changes.
 
 The async runtime is the one exception, because everything asynchronous builds on it. It appears
-only in adapters and in the `main` that composes a program. The domain and the application know only
+only in adapters and in the entry that composes a program. The domain and the application know only
 `Future`.
 
 ## Ports and adapters
 
 A port is a trait. A driving port is what the presentation calls to drive the application, and a
-driven port is what the domain or the application needs from the world.
+driven port is what the application needs from the world.
 
 A type that fills a driven port is always an adapter, because `DrivenPort` requires `Adapter`, so
 any other is a compiler error. The crate of an adapter is named for what it is, the last segment of
@@ -129,10 +134,13 @@ Every adapter starts itself from what it needs, through a `From` or a `TryFrom` 
 configuration type, of the runtime it runs on, of both, or of `()`. No core contains the configuration
 of an adapter.
 
+Where a port has several adapters, the person who runs the program chooses one at run time, such as
+with an option of the command line, and the presentation composes the application over it.
+
 The command line is a presentation: only a program declares arguments, with clap, and turns them
 into the plain values of the configuration of its composition.
 
-A test of the domain fills a port with a fixed implementation of its own. An adapter is tested
+A test of the application fills a port with a fixed implementation of its own. An adapter is tested
 against the real thing in its own end-to-end tests.
 
 ## A feature is an adapter

@@ -19,4 +19,5 @@ cargo nextest run --profile debug --ignore-default-filter \
 - [KeyboardError](docs/error/README.md)
 - [KeyboardLock](docs/lock/README.md)
 - [LockPath](docs/lock/path/README.md)
+- [UsagePage](docs/usage_page/README.md)
 - [The ubiquitous language](docs/UBIQUITOUS_LANGUAGE.md)

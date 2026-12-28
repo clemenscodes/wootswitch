@@ -2,7 +2,7 @@ pub mod activity;
 pub mod switch;
 
 use crate::profile::activity::ProfileActivity;
-use domain_driven_design_core::layer::{ApplicationLayer, Layer};
+use domain_driven_design_application::layer::{ApplicationLayer, Layer};
 use std::fmt;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]

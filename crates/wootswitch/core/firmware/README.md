@@ -1,17 +1,17 @@
 # wootswitch_core_firmware
 
 The protocol of the firmware of a Wooting keyboard: which instructions it knows, which bytes a packet
-consists of and what a response means. The crate is pure. It sends nothing and opens no device.
+consists of and what a response means. The crate is pure. It sends nothing and opens no device. It
+builds without the standard library, and only `wootswitch_application` names it.
 
 ## The firmware families
 
-Every Wooting keyboard has the vendor `0x31E3` and exposes several HID interfaces. Two families of
-firmware exist, and the usage page of the interface that accepts instructions tells them apart.
+Two families of firmware exist.
 
-| Family | Usage page | Keyboards |
-|---|---|---|
-| `Standard` | `0x1337` | Wooting One, Wooting Two, the original 60HE |
-| `Arm` | `0xFF55` | Wooting 60HE+, Two HE ARM and later |
+| Family | Keyboards |
+|---|---|
+| `Standard` | Wooting One, Wooting Two, the original 60HE |
+| `Arm` | Wooting 60HE+, Two HE ARM and later |
 
 The families differ in these values.
 
@@ -39,7 +39,6 @@ Its tests run with `cargo nextest run --profile debug -p wootswitch_core_firmwar
 ## The book
 
 - [The crate](docs/README.md)
-- [UsagePage](docs/usage_page/README.md)
 - [Instruction](docs/instruction/README.md)
 - [Packet](docs/packet/README.md)
 - [Response](docs/response/README.md)

@@ -1,4 +1,4 @@
-use domain_driven_design_core::layer::{Layer, PresentationLayer};
+use domain_driven_design_application::layer::{Layer, PresentationLayer};
 use std::fmt;
 use wootswitch_application::listing::ProfileListing;
 use wootswitch_application::profile::Profile;

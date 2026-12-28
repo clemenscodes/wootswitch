@@ -1,8 +1,10 @@
 {
   craneLibrary,
+  environment,
   name,
   source,
   targetTriple,
+  tools,
 }:
 let
   workspace = craneLibrary.crateNameFromCargoToml { cargoToml = "${source}/Cargo.toml"; };
@@ -12,6 +14,8 @@ craneLibrary.mkCargoDerivation {
   pname = "${name}-${targetTriple}";
   src = source;
   strictDeps = true;
+  nativeBuildInputs = tools;
+  env = environment;
   cargoArtifacts = null;
   doInstallCargoArtifacts = false;
   buildPhaseCargoCommand = "cargo check --release --locked --target ${targetTriple} --package ${name}";

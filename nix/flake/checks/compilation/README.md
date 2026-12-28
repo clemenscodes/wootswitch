@@ -8,3 +8,6 @@ links nothing, so it needs no linker of the target. The toolchain of `rust-toolc
 the standard library, or for `wasm32v1-none` only `core` and `alloc`, of every target it names, so
 a crate that reaches the standard library there, its own code or a crate from crates.io, is
 refused.
+
+It runs with the tools and in the environment the attribute `check` of the crate names, as the check
+`<crate>` does, so the build script of a dependency finds the compiler and the paths it needs.

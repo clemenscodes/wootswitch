@@ -1,7 +1,9 @@
 use crate::clock::Clock;
 use crate::error::SwitcherError;
+use crate::keyboard;
 use crate::keyboard::connection::Connection;
-use domain_driven_design_core::layer::{ApplicationLayer, Layer};
+use crate::listing::error::ListingError;
+use domain_driven_design_application::layer::{ApplicationLayer, Layer};
 use std::time::Duration;
 use wootswitch_core_firmware::Firmware;
 use wootswitch_core_firmware::instruction::Instruction;
@@ -42,8 +44,11 @@ impl<ConnectionType: Connection, ClockType: Clock> Session<'_, ConnectionType, C
     pub(super) fn try_read_listing(&self) -> Result<ProfileListing, SessionError<ConnectionType>> {
         let maybe_active_slot = self.try_read_active_slot()?;
         let profiles = self.try_read_profiles()?;
-        ProfileListing::try_from((profiles, maybe_active_slot))
-            .map_err(|error| SwitcherError::Listing { error })
+        ProfileListing::try_from((profiles, maybe_active_slot)).map_err(|error| {
+            SwitcherError::Listing {
+                error: ListingError::from(error),
+            }
+        })
     }
 
     pub(super) fn try_activate_slot(
@@ -72,7 +77,7 @@ impl<ConnectionType: Connection, ClockType: Clock> Session<'_, ConnectionType, C
             let activation_error = match slot_outcome {
                 Ok(maybe_active_slot) if maybe_active_slot == Some(profile_slot) => return Ok(()),
                 Ok(_) => SwitcherError::ActivationAbsence {
-                    profile_slot,
+                    ordinal: profile_slot.ordinal(),
                     time_limit,
                 },
                 Err(error) => error,
@@ -84,14 +89,18 @@ impl<ConnectionType: Connection, ClockType: Clock> Session<'_, ConnectionType, C
         }
     }
 
+    fn firmware(&self) -> Firmware {
+        Firmware::from(self.connection.firmware())
+    }
+
     fn try_read_active_slot(&self) -> Result<Option<ProfileSlot>, SessionError<ConnectionType>> {
-        let firmware = self.connection.firmware();
+        let firmware = self.firmware();
         self.try_exchange_instruction(Instruction::ActiveProfile)
             .map(|response| response.maybe_active_slot(firmware))
     }
 
     fn try_read_profiles(&self) -> Result<Vec<Profile>, SessionError<ConnectionType>> {
-        match self.connection.firmware() {
+        match self.firmware() {
             Firmware::Arm => self.try_probe_profiles(),
             Firmware::Standard => {
                 let response = self.try_exchange_instruction(Instruction::ProfileCount)?;
@@ -147,12 +156,12 @@ impl<ConnectionType: Connection, ClockType: Clock> Session<'_, ConnectionType, C
         instruction: Instruction,
     ) -> Result<Response, SessionError<ConnectionType>> {
         self.try_drain_responses()?;
-        let firmware = self.connection.firmware();
+        let firmware = self.firmware();
         let instruction_code = instruction.instruction_code();
-        let packet = Packet::from((firmware, instruction));
+        let packet = keyboard::packet::Packet::from(Packet::from((firmware, instruction)));
         self.connection.try_send_packet(&packet)?;
         for _ in 0..Self::RESPONSE_COUNT {
-            let response = self.connection.try_read_response(Self::RESPONSE_LIMIT)?;
+            let response = self.try_read_response(Self::RESPONSE_LIMIT)?;
             let maybe_instruction_code = response.maybe_instruction_code();
             if maybe_instruction_code.is_none() || maybe_instruction_code == Some(instruction_code)
             {
@@ -165,12 +174,22 @@ impl<ConnectionType: Connection, ClockType: Clock> Session<'_, ConnectionType, C
 
     fn try_drain_responses(&self) -> Result<(), SessionError<ConnectionType>> {
         while self
-            .connection
             .try_read_response(Self::DRAIN_LIMIT)?
             .maybe_instruction_code()
             .is_some()
         {}
         Ok(())
+    }
+
+    fn try_read_response(
+        &self,
+        time_limit: Duration,
+    ) -> Result<Response, SessionError<ConnectionType>> {
+        let response_length = self.firmware().response_length();
+        let response = self
+            .connection
+            .try_read_response(response_length, time_limit)?;
+        Ok(Response::from(response))
     }
 }
 
@@ -179,11 +198,12 @@ mod tests {
     use super::*;
     use crate::clock::tests::fixture::FixtureClock;
     use crate::keyboard::tests::fixture::{FixtureError, FixtureKeyboard, keyboard_factory};
+    use wootswitch_core_profile::listing;
 
     mod helper {
         use super::*;
 
-        pub(super) fn read_names(
+        pub(super) fn names_factory(
             keyboard: FixtureKeyboard,
         ) -> Result<Vec<String>, SwitcherError<FixtureError>> {
             let clock = FixtureClock::default();
@@ -208,9 +228,13 @@ mod tests {
 
     #[test]
     fn both_firmwares_yield_the_names_of_their_profiles() {
-        let keyboards = [Firmware::Arm, Firmware::Standard].map(keyboard_factory);
+        let keyboards = [
+            keyboard::firmware::Firmware::Arm,
+            keyboard::firmware::Firmware::Standard,
+        ]
+        .map(keyboard_factory);
 
-        let names = keyboards.map(helper::read_names);
+        let names = keyboards.map(helper::names_factory);
 
         let expectation = Ok(["Coding", "CS2", "WC3"].map(String::from).to_vec());
         assert_eq!(names, [expectation.clone(), expectation]);
@@ -218,9 +242,13 @@ mod tests {
 
     #[test]
     fn only_the_standard_firmware_counts_its_profiles() {
-        let keyboards = [Firmware::Arm, Firmware::Standard].map(keyboard_factory);
+        let keyboards = [
+            keyboard::firmware::Firmware::Arm,
+            keyboard::firmware::Firmware::Standard,
+        ]
+        .map(keyboard_factory);
 
-        let names = keyboards.clone().map(helper::read_names);
+        let names = keyboards.clone().map(helper::names_factory);
 
         assert!(names.iter().all(Result::is_ok));
         assert_eq!(keyboards[0].instruction_codes(), [11, 55, 55, 55, 55]);
@@ -229,10 +257,10 @@ mod tests {
 
     #[test]
     fn a_counted_slot_without_a_name_is_a_profile_with_an_empty_name() {
-        let mut keyboard = keyboard_factory(Firmware::Standard);
+        let mut keyboard = keyboard_factory(keyboard::firmware::Firmware::Standard);
         keyboard.profile_count = 4;
 
-        let names = helper::read_names(keyboard);
+        let names = helper::names_factory(keyboard);
 
         let expectation = ["Coding", "CS2", "WC3", ""].map(String::from).to_vec();
         assert_eq!(names, Ok(expectation));
@@ -240,51 +268,51 @@ mod tests {
 
     #[test]
     fn a_standard_firmware_without_a_valid_count_is_probed() {
-        let mut keyboard = keyboard_factory(Firmware::Standard);
+        let mut keyboard = keyboard_factory(keyboard::firmware::Firmware::Standard);
         keyboard.profile_count = 0;
 
-        let names = helper::read_names(keyboard);
+        let names = helper::names_factory(keyboard);
 
         assert_eq!(names.unwrap().len(), 3);
     }
 
     #[test]
     fn a_keyboard_with_a_profile_in_every_slot_is_probed_to_its_end() {
-        let mut keyboard = keyboard_factory(Firmware::Arm);
+        let mut keyboard = keyboard_factory(keyboard::firmware::Firmware::Arm);
         keyboard.profile_names = vec!["Coding"; 8];
 
-        let names = helper::read_names(keyboard);
+        let names = helper::names_factory(keyboard);
 
         assert_eq!(names.unwrap().len(), 8);
     }
 
     #[test]
     fn a_keyboard_without_a_profile_is_an_error() {
-        let mut keyboard = keyboard_factory(Firmware::Arm);
+        let mut keyboard = keyboard_factory(keyboard::firmware::Firmware::Arm);
         keyboard.profile_names = Vec::new();
 
-        let names = helper::read_names(keyboard);
+        let names = helper::names_factory(keyboard);
 
-        let error = wootswitch_core_profile::listing::error::ListingError::ProfileAbsence;
+        let error = ListingError::from(listing::error::ListingError::ProfileAbsence);
         assert_eq!(names, Err(SwitcherError::Listing { error }));
     }
 
     #[test]
     fn a_response_to_another_instruction_is_passed_over() {
-        let mut keyboard = keyboard_factory(Firmware::Arm);
+        let mut keyboard = keyboard_factory(keyboard::firmware::Firmware::Arm);
         keyboard.response_count = 7;
 
-        let names = helper::read_names(keyboard);
+        let names = helper::names_factory(keyboard);
 
         assert_eq!(names.unwrap().len(), 3);
     }
 
     #[test]
     fn a_keyboard_that_only_responds_to_other_instructions_is_an_error() {
-        let mut keyboard = keyboard_factory(Firmware::Arm);
+        let mut keyboard = keyboard_factory(keyboard::firmware::Firmware::Arm);
         keyboard.response_count = 8;
 
-        let names = helper::read_names(keyboard);
+        let names = helper::names_factory(keyboard);
 
         assert_eq!(
             names,
@@ -295,7 +323,7 @@ mod tests {
     #[test]
     fn an_error_of_the_connection_ends_the_listing_wherever_it_occurs() {
         let errors = [
-            FixtureError::Drain,
+            FixtureError::DrainLimit,
             FixtureError::Packet {
                 instruction_code: 11,
             },
@@ -311,9 +339,9 @@ mod tests {
         ];
 
         let outcomes = errors.map(|error| {
-            let mut keyboard = keyboard_factory(Firmware::Standard);
+            let mut keyboard = keyboard_factory(keyboard::firmware::Firmware::Standard);
             keyboard.keyboard_errors = vec![error];
-            helper::read_names(keyboard)
+            helper::names_factory(keyboard)
         });
 
         assert_eq!(
@@ -327,17 +355,17 @@ mod tests {
         let error = FixtureError::Packet {
             instruction_code: 55,
         };
-        let mut keyboard = keyboard_factory(Firmware::Arm);
+        let mut keyboard = keyboard_factory(keyboard::firmware::Firmware::Arm);
         keyboard.keyboard_errors = vec![error];
 
-        let names = helper::read_names(keyboard);
+        let names = helper::names_factory(keyboard);
 
         assert_eq!(names, Err(SwitcherError::from(error)));
     }
 
     #[test]
     fn an_activation_starts_a_session_activates_reloads_and_reads_the_slot() {
-        let keyboard = keyboard_factory(Firmware::Arm);
+        let keyboard = keyboard_factory(keyboard::firmware::Firmware::Arm);
 
         let outcome = helper::try_activate_slot(&keyboard);
 
@@ -347,13 +375,13 @@ mod tests {
 
     #[test]
     fn an_activation_the_keyboard_never_reports_is_an_error_after_the_limit() {
-        let mut keyboard = keyboard_factory(Firmware::Arm);
+        let mut keyboard = keyboard_factory(keyboard::firmware::Firmware::Arm);
         keyboard.activation_absence = true;
 
         let outcome = helper::try_activate_slot(&keyboard);
 
         let expectation = Err(SwitcherError::ActivationAbsence {
-            profile_slot: ProfileSlot::from(2),
+            ordinal: 3,
             time_limit: Duration::from_secs(3),
         });
         assert_eq!(outcome, expectation);
@@ -362,7 +390,7 @@ mod tests {
 
     #[test]
     fn a_keyboard_that_is_silent_about_its_active_slot_never_reports_the_activation() {
-        let mut keyboard = keyboard_factory(Firmware::Arm);
+        let mut keyboard = keyboard_factory(keyboard::firmware::Firmware::Arm);
         keyboard.response_absences = vec![11];
 
         let outcome = helper::try_activate_slot(&keyboard);
@@ -378,7 +406,7 @@ mod tests {
         let errors = [33, 11].map(|instruction_code| FixtureError::Packet { instruction_code });
 
         let outcomes = errors.map(|error| {
-            let mut keyboard = keyboard_factory(Firmware::Arm);
+            let mut keyboard = keyboard_factory(keyboard::firmware::Firmware::Arm);
             keyboard.keyboard_errors = vec![error];
             helper::try_activate_slot(&keyboard)
         });

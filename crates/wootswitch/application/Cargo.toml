@@ -16,6 +16,6 @@ path = "src/lib.rs"
 fixture = []
 
 [dependencies]
-domain_driven_design_core.workspace = true
+domain_driven_design_application.workspace = true
 wootswitch_core_firmware.workspace = true
 wootswitch_core_profile.workspace = true

@@ -1,16 +1,16 @@
 use crate::error::KeyboardError;
 use crate::lock::KeyboardLock;
-use domain_driven_design_core::adapter::Adapter;
-use domain_driven_design_core::layer::{InfrastructureLayer, Layer};
-use domain_driven_design_core::port::{DrivenPort, Port};
+use crate::usage_page::UsagePage;
+use domain_driven_design_application::adapter::Adapter;
+use domain_driven_design_application::layer::{InfrastructureLayer, Layer};
+use domain_driven_design_application::port::{DrivenPort, Port};
 use hidapi::{DeviceInfo, HidApi, HidDevice};
 use std::fmt;
 use std::time::Duration;
 use wootswitch_application::keyboard::connection;
-use wootswitch_core_firmware::Firmware;
-use wootswitch_core_firmware::packet::Packet;
-use wootswitch_core_firmware::response::Response;
-use wootswitch_core_firmware::usage_page::UsagePage;
+use wootswitch_application::keyboard::firmware::Firmware;
+use wootswitch_application::keyboard::packet::Packet;
+use wootswitch_application::keyboard::response::Response;
 
 pub struct Connection {
     device: HidDevice,
@@ -83,8 +83,12 @@ impl connection::Connection for Connection {
             .map_err(KeyboardError::from)
     }
 
-    fn try_read_response(&self, time_limit: Duration) -> Result<Response, KeyboardError> {
-        let mut bytes = vec![0; self.firmware.response_length()];
+    fn try_read_response(
+        &self,
+        response_length: usize,
+        time_limit: Duration,
+    ) -> Result<Response, KeyboardError> {
+        let mut bytes = vec![0; response_length];
         let milliseconds = i32::try_from(time_limit.as_millis()).unwrap_or(i32::MAX);
         self.device
             .read_timeout(&mut bytes, milliseconds)

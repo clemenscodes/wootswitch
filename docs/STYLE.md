@@ -166,7 +166,7 @@ need. There are never too many crates, only too few. A crate never contains anot
 that belong together are directories side by side below a directory that is no crate.
 
 A crate is named for its full path under `crates`, every segment joined by an underscore:
-`crates/domain_driven_design/core` is `domain_driven_design_core`. Its project of moon
+`crates/ledger/core/account` is `ledger_core_account`. Its project of moon
 has the same `id`. The gate `crate-name` refuses every other name.
 
 The root of a crate contains the directories `docs`, `assets`, `nix`, `src` and `tests` and no other,
@@ -415,6 +415,10 @@ every time. Doing what that decision states touches the world and decides nothin
 `impl`, no function besides `main`, no type of its own and no decision. The gate `test` refuses a
 `match` or an `if` in a `main.rs`.
 
+The `lib.rs` of a `cdylib` is the entry of a program that a foreign program loads, and it only wires
+as well: its exported functions turn what they are given into safe types and delegate. The gate
+`test` refuses a decision there too.
+
 **A function is pure and immutable.** It takes its inputs as owned values or shared references, as
 one named struct where there is more than one input, and returns what it computed. A `&mut`
 parameter, a method on `&mut self`, a `static mut`, interior mutability and a global are absent from
@@ -424,9 +428,9 @@ body is allowed.
 ## Ports
 
 Every external dependency is reached through a port: the file system, the network, the database,
-the clock, randomness, the environment and processes. A port is a trait the domain declares, never
-a closure, and an adapter of the infrastructure implements it. A test of the domain hands it a value
-or a fixed implementation of the port and never touches the world.
+the clock, randomness, the environment and processes. A port is a trait the application declares,
+never a closure, and an adapter of the infrastructure implements it. A test of the application hands
+it a fixed implementation of the port and never touches the world.
 
 A type that needs many adapters takes one trait whose associated types name them, split into one
 trait for every concern, never one type parameter for every adapter.
@@ -555,7 +559,8 @@ refuses a term that only a test spells. So a fixture is named for a concept the 
 already has, such as `product_factory`, never for a word of a made-up domain.
 
 Every crate is read through by its tests, every region and every line of production code. The gate
-`coverage` refuses a region no test reaches. A `src/main.rs` is not measured, because it only wires.
+`coverage` refuses a region no test reaches. The entry of a program, its `src/main.rs` or the
+`src/lib.rs` of a `cdylib`, is not measured, because it only wires.
 
 Every `?` and every closure is a region of its own, and the error path of a `?` counts as one. A
 fallible step whose error no test can bring about is chained with `map`, `map_err` and `and_then`

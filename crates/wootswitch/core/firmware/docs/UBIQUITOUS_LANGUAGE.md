@@ -12,7 +12,6 @@
 | Instruction Code | The byte that identifies an instruction in a packet and in its response. |
 | Instruction Offset | The position of the instruction code in a response. |
 | Maybe Active Slot | The active slot, where a response contains one. |
-| Maybe Firmware | The firmware behind a usage page, where the page accepts instructions. |
 | Maybe Instruction Code | The instruction code of a response, or none where the keyboard sent nothing. |
 | Maybe Profile Count | The number of profiles, where a response contains a valid one. |
 | Maybe Profile Slot | The slot an instruction refers to, where it refers to one. |
@@ -22,7 +21,6 @@
 | Occupancy | What a slot contains. |
 | Packet | The feature report of 8 bytes that sends one instruction to the keyboard. |
 | Packet Length | The number of bytes of a packet. |
-| Page Code | The number of a usage page. |
 | Payload | The bytes of a response behind its header. |
 | Payload Offset | The length of the header of a response. |
 | Profile Activation | The instruction that makes the profile of a slot the active one, ActivateProfile. |
@@ -37,7 +35,6 @@
 | Slot Occupancy | Whether a slot contains a profile or is a vacancy. |
 | Slot Offset | The position of the slot in a packet. |
 | Standard | The firmware of the first keyboards, such as the Wooting One, the Wooting Two and the original 60HE. |
-| Usage Page | The number by which an interface of a HID device states its purpose. |
 | Vacancy | A slot without a profile. |
 | Vacancy Length | The length 0 of the metadata of a slot without a profile. |
 | Wootswitch Core Firmware | The crate wootswitch_core_firmware, the instructions, packets and responses of the firmware of a Wooting keyboard. |

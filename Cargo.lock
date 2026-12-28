@@ -124,9 +124,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f7f11958434c85b6efac08f8299dc08bd263184ce080232e2168940cda4368e"
 
 [[package]]
-name = "domain_driven_design_core"
-version = "0.4.0"
-source = "git+https://github.com/clemenscodes/ddd#41c0aa2c884363eff33aede405b8322a3dd67767"
+name = "domain_driven_design_application"
+version = "0.5.0"
+source = "git+https://github.com/clemenscodes/ddd#1a4b6417288a24ff3619f5c4e35027a26b27c392"
 
 [[package]]
 name = "find-msvc-tools"
@@ -304,7 +304,7 @@ dependencies = [
 name = "wootswitch_application"
 version = "0.1.0"
 dependencies = [
- "domain_driven_design_core",
+ "domain_driven_design_application",
  "wootswitch_core_firmware",
  "wootswitch_core_profile",
 ]
@@ -313,7 +313,7 @@ dependencies = [
 name = "wootswitch_core_firmware"
 version = "0.1.0"
 dependencies = [
- "domain_driven_design_core",
+ "domain_driven_design_application",
  "wootswitch_core_profile",
 ]
 
@@ -321,14 +321,14 @@ dependencies = [
 name = "wootswitch_core_profile"
 version = "0.1.0"
 dependencies = [
- "domain_driven_design_core",
+ "domain_driven_design_application",
 ]
 
 [[package]]
 name = "wootswitch_infrastructure_clock_standard_library"
 version = "0.1.0"
 dependencies = [
- "domain_driven_design_core",
+ "domain_driven_design_application",
  "wootswitch_application",
 ]
 
@@ -336,10 +336,9 @@ dependencies = [
 name = "wootswitch_infrastructure_keyboard_human_interface_device"
 version = "0.1.0"
 dependencies = [
- "domain_driven_design_core",
+ "domain_driven_design_application",
  "hidapi",
  "wootswitch_application",
- "wootswitch_core_firmware",
 ]
 
 [[package]]
@@ -348,7 +347,7 @@ version = "0.1.0"
 dependencies = [
  "clap",
  "clap_complete",
- "domain_driven_design_core",
+ "domain_driven_design_application",
  "serde",
  "serde_json",
  "wootswitch_application",

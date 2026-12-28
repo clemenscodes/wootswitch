@@ -1,28 +1,16 @@
-use domain_driven_design_core::layer::{ApplicationLayer, Layer};
+use crate::listing::error::ListingError;
+use crate::profile::switch::error::SwitchError;
+use domain_driven_design_application::layer::{ApplicationLayer, Layer};
 use std::fmt;
 use std::time::Duration;
-use wootswitch_core_profile::listing::error::ListingError;
-use wootswitch_core_profile::selection::error::SelectionError;
-use wootswitch_core_profile::slot::ProfileSlot;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum SwitcherError<KeyboardErrorType> {
-    Keyboard {
-        error: KeyboardErrorType,
-    },
-    Listing {
-        error: ListingError,
-    },
-    Selection {
-        error: SelectionError,
-    },
-    ResponseAbsence {
-        response_count: usize,
-    },
-    ActivationAbsence {
-        profile_slot: ProfileSlot,
-        time_limit: Duration,
-    },
+    Keyboard { error: KeyboardErrorType },
+    Listing { error: ListingError },
+    Switch { error: SwitchError },
+    ResponseAbsence { response_count: usize },
+    ActivationAbsence { ordinal: u16, time_limit: Duration },
 }
 
 impl<KeyboardErrorType> Layer for SwitcherError<KeyboardErrorType> {
@@ -40,17 +28,17 @@ impl<KeyboardErrorType: fmt::Display> fmt::Display for SwitcherError<KeyboardErr
         match self {
             Self::Keyboard { error } => write!(formatter, "{error}"),
             Self::Listing { error } => write!(formatter, "{error}"),
-            Self::Selection { error } => write!(formatter, "{error}"),
+            Self::Switch { error } => write!(formatter, "{error}"),
             Self::ResponseAbsence { response_count } => write!(
                 formatter,
                 "keyboard not responding: no matching response after {response_count} reads"
             ),
             Self::ActivationAbsence {
-                profile_slot,
+                ordinal,
                 time_limit,
             } => write!(
                 formatter,
-                "keyboard did not report profile {profile_slot} as active within {} ms",
+                "keyboard did not report profile {ordinal} as active within {} ms",
                 time_limit.as_millis()
             ),
         }
@@ -65,20 +53,22 @@ impl<KeyboardErrorType: fmt::Debug + fmt::Display> core::error::Error
 #[cfg(test)]
 mod tests {
     use super::*;
+    use wootswitch_core_profile::listing;
+    use wootswitch_core_profile::selection::error::SelectionError;
 
     #[test]
     fn every_error_of_the_switcher_reads_as_its_cause() {
         let errors = [
             SwitcherError::from("the keyboard is broken"),
             SwitcherError::Listing {
-                error: ListingError::ProfileAbsence,
+                error: ListingError::from(listing::error::ListingError::ProfileAbsence),
             },
-            SwitcherError::Selection {
-                error: SelectionError::OrdinalZero,
+            SwitcherError::Switch {
+                error: SwitchError::from(SelectionError::OrdinalZero),
             },
             SwitcherError::ResponseAbsence { response_count: 8 },
             SwitcherError::ActivationAbsence {
-                profile_slot: ProfileSlot::from(1),
+                ordinal: 2,
                 time_limit: Duration::from_secs(3),
             },
         ];

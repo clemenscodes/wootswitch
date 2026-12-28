@@ -2,7 +2,7 @@ pub mod path;
 
 use crate::error::KeyboardError;
 use crate::lock::path::LockPath;
-use domain_driven_design_core::layer::{InfrastructureLayer, Layer};
+use domain_driven_design_application::layer::{InfrastructureLayer, Layer};
 use std::fs::{File, OpenOptions};
 use std::io;
 

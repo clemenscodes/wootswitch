@@ -1,4 +1,34 @@
 [languages]
-"hidapi" = ["HidApi", "HidDevice", "HidError", "DeviceInfo", "InitializationError", "InvalidZeroSizeData", "device_list", "hidapi", "open_device", "product_string", "read_timeout", "send_feature_report", "usage_page", "vendor_id"]
-"clap" = ["group"]
-"std" = ["finish_non_exhaustive", "unlock"]
+clap = [
+  "about", "arg", "ArgGroup", "args", "clap", "group", "help", "hide", "long", "Parser", "required",
+  "short", "skip", "Subcommand", "subcommand", "try_parse_from",
+]
+clap_complete = ["clap_complete", "generate"]
+hidapi = [
+  "device_list", "DeviceInfo", "hidapi", "HidApi", "HidDevice", "HidError", "InitializationError",
+  "InvalidZeroSizeData", "open_device", "product_string", "read_timeout", "send_feature_report",
+  "usage_page", "vendor_id",
+]
+rust = [
+  "all", "alloc", "and_then", "any", "as_bytes", "as_slice", "assert", "assert_eq", "cfg", "chain",
+  "checked_sub", "Clone", "clone", "cloned", "collect", "collections", "concat", "contains", "copied",
+  "Copy", "core", "Debug", "debug_struct", "Default", "default", "derive", "Display", "Drop", "drop",
+  "Eq", "eq_ignore_ascii_case", "Err", "extend", "extend_from_slice", "feature", "field", "filter",
+  "find", "find_map", "finish_non_exhaustive", "first", "fmt", "format", "From", "from", "from_iter",
+  "from_utf8", "from_utf8_lossy", "get", "Hash", "i32", "into", "into_iter", "into_owned", "is_empty",
+  "is_err", "is_none", "is_ok", "is_some", "iter", "join", "last", "len", "map", "map_err", "map_or",
+  "map_or_else", "marker", "matches", "MAX", "new", "no_std", "None", "Ok", "ok_or", "Option", "Ord",
+  "parse", "PartialEq", "PartialOrd", "PhantomData", "pop_front", "push", "push_back", "Result", "Self",
+  "Some", "starts_with", "static", "str", "String", "string", "test", "to_string", "to_vec", "ToString",
+  "truncate", "try_from", "TryFrom", "u16", "u8", "unwrap", "unwrap_err", "unwrap_or",
+  "unwrap_or_default", "usize", "Vec", "vec", "VecDeque", "write", "writeln", "zip",
+]
+serde = ["rename", "serde", "Serialize"]
+serde_json = ["from_str", "serde_json"]
+std = [
+  "Arc", "as_millis", "create", "create_dir_all", "display", "elapsed", "env", "eprintln", "ErrorKind",
+  "ExitCode", "FAILURE", "ffi", "from_millis", "from_secs", "fs", "Instant", "InvalidInput", "io",
+  "lock", "Mutex", "now", "open", "OpenOptions", "OsString", "parent", "PathBuf", "PermissionDenied",
+  "process", "sleep", "std", "stderr", "stdout", "SUCCESS", "sync", "temp_dir", "thread", "time",
+  "unlock", "var_os", "WouldBlock", "Write",
+]

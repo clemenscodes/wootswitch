@@ -1,7 +1,10 @@
 pub mod connection;
+pub mod firmware;
+pub mod packet;
+pub mod response;
 
 use crate::keyboard::connection::Connection;
-use domain_driven_design_core::port::DrivenPort;
+use domain_driven_design_application::port::DrivenPort;
 
 pub trait Keyboard: DrivenPort {
     type KeyboardError;
@@ -15,23 +18,23 @@ pub mod tests {
     pub mod fixture {
         use crate::keyboard::Keyboard;
         use crate::keyboard::connection::Connection;
-        use domain_driven_design_core::adapter::Adapter;
-        use domain_driven_design_core::layer::{InfrastructureLayer, Layer};
-        use domain_driven_design_core::port::{DrivenPort, Port};
+        use crate::keyboard::firmware::Firmware;
+        use crate::keyboard::packet::Packet;
+        use crate::keyboard::response::Response;
+        use domain_driven_design_application::adapter::Adapter;
+        use domain_driven_design_application::layer::{InfrastructureLayer, Layer};
+        use domain_driven_design_application::port::{DrivenPort, Port};
         use std::collections::VecDeque;
         use std::fmt;
         use std::sync::{Arc, Mutex};
         use std::time::Duration;
-        use wootswitch_core_firmware::Firmware;
-        use wootswitch_core_firmware::packet::Packet;
-        use wootswitch_core_firmware::response::Response;
 
         const DRAIN_LIMIT: Duration = Duration::from_millis(10);
 
         #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
         pub enum FixtureError {
             Connection,
-            Drain,
+            DrainLimit,
             Packet { instruction_code: u8 },
             Response { instruction_code: u8 },
         }
@@ -63,13 +66,6 @@ pub mod tests {
                 self.instruction_codes.lock().unwrap().clone()
             }
 
-            fn try_connect(&self, keyboard_error: FixtureError) -> Result<(), FixtureError> {
-                if self.keyboard_errors.contains(&keyboard_error) {
-                    return Err(keyboard_error);
-                }
-                Ok(())
-            }
-
             fn payload(&self, instruction_code: u8, slot_index: u8) -> Vec<u8> {
                 match instruction_code {
                     9 => vec![self.profile_count],
@@ -90,7 +86,8 @@ pub mod tests {
             }
 
             fn slot_index(&self, packet: &Packet) -> u8 {
-                packet.bytes()[self.firmware.slot_offset()]
+                let firmware = wootswitch_core_firmware::Firmware::from(self.firmware);
+                packet.bytes()[firmware.slot_offset()]
             }
         }
 
@@ -109,8 +106,11 @@ pub mod tests {
             type Connection = Self;
 
             fn try_open_connection(&self) -> Result<Self::Connection, Self::KeyboardError> {
-                self.try_connect(FixtureError::Connection)
-                    .map(|()| self.clone())
+                let keyboard_error = FixtureError::Connection;
+                if self.keyboard_errors.contains(&keyboard_error) {
+                    return Err(keyboard_error);
+                }
+                Ok(self.clone())
             }
         }
 
@@ -123,7 +123,10 @@ pub mod tests {
 
             fn try_send_packet(&self, packet: &Packet) -> Result<(), Self::KeyboardError> {
                 let instruction_code = packet.bytes()[3];
-                self.try_connect(FixtureError::Packet { instruction_code })?;
+                let keyboard_error = FixtureError::Packet { instruction_code };
+                if self.keyboard_errors.contains(&keyboard_error) {
+                    return Err(keyboard_error);
+                }
                 self.instruction_codes
                     .lock()
                     .unwrap()
@@ -145,6 +148,7 @@ pub mod tests {
 
             fn try_read_response(
                 &self,
+                _: usize,
                 time_limit: Duration,
             ) -> Result<Response, Self::KeyboardError> {
                 let instruction_codes = self.instruction_codes();
@@ -152,9 +156,11 @@ pub mod tests {
                     Some(instruction_code) if time_limit > DRAIN_LIMIT => {
                         FixtureError::Response { instruction_code }
                     }
-                    Some(_) | None => FixtureError::Drain,
+                    Some(_) | None => FixtureError::DrainLimit,
                 };
-                self.try_connect(keyboard_error)?;
+                if self.keyboard_errors.contains(&keyboard_error) {
+                    return Err(keyboard_error);
+                }
                 let mut responses = self.responses.lock().unwrap();
                 let bytes = responses.pop_front().unwrap_or_default();
                 Ok(Response::from(bytes))

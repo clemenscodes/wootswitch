@@ -1,4 +1,6 @@
-use domain_driven_design_core::layer::{ApplicationLayer, Layer};
+pub mod error;
+
+use domain_driven_design_application::layer::{ApplicationLayer, Layer};
 use wootswitch_core_profile::selection::ProfileSelection;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]

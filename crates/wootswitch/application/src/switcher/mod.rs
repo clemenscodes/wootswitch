@@ -8,11 +8,12 @@ use crate::listing::query::ListingQuery;
 use crate::profile::Profile;
 use crate::profile::activity::ProfileActivity;
 use crate::profile::switch::ProfileSwitch;
+use crate::profile::switch::error::SwitchError;
 use crate::switcher::session::Session;
-use domain_driven_design_core::application_service::ApplicationService;
-use domain_driven_design_core::command::SynchronousCommandHandler;
-use domain_driven_design_core::layer::{ApplicationLayer, Layer};
-use domain_driven_design_core::query::SynchronousQueryHandler;
+use domain_driven_design_application::application_service::ApplicationService;
+use domain_driven_design_application::command::SynchronousCommandHandler;
+use domain_driven_design_application::layer::{ApplicationLayer, Layer};
+use domain_driven_design_application::query::SynchronousQueryHandler;
 use wootswitch_core_profile::selection::ProfileSelection;
 
 type KeyboardSwitcherError<KeyboardType> = SwitcherError<<KeyboardType as Keyboard>::KeyboardError>;
@@ -55,7 +56,9 @@ impl<KeyboardType: Keyboard, ClockType: Clock> ProfileSwitcher<KeyboardType, Clo
         let profile_selection = ProfileSelection::from(profile_switch);
         let profile = profile_listing
             .try_select_profile(&profile_selection)
-            .map_err(|error| SwitcherError::Selection { error })?;
+            .map_err(|error| SwitcherError::Switch {
+                error: SwitchError::from(error),
+            })?;
         let profile_slot = profile.profile_slot();
         if profile_listing.maybe_active_slot() != Some(profile_slot) {
             session.try_activate_slot(profile_slot)?;
@@ -92,8 +95,8 @@ impl<KeyboardType: Keyboard, ClockType: Clock> SynchronousCommandHandler<Profile
 mod tests {
     use super::*;
     use crate::clock::tests::fixture::FixtureClock;
+    use crate::keyboard::firmware::Firmware;
     use crate::keyboard::tests::fixture::{FixtureError, FixtureKeyboard, keyboard_factory};
-    use wootswitch_core_firmware::Firmware;
     use wootswitch_core_profile::selection::error::SelectionError;
 
     mod fixture {
@@ -169,11 +172,11 @@ mod tests {
 
         let profile = profile_switcher.dispatch_command(ProfileSwitch::Profile { text });
 
-        let error = SelectionError::OrdinalRange {
+        let error = SwitchError::from(SelectionError::OrdinalRange {
             ordinal: 4,
             profile_count: 3,
-        };
-        assert_eq!(profile, Err(SwitcherError::Selection { error }));
+        });
+        assert_eq!(profile, Err(SwitcherError::Switch { error }));
     }
 
     #[test]

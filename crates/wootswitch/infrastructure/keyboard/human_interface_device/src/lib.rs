@@ -1,5 +1,6 @@
 pub mod connection;
 pub mod lock;
+mod usage_page;
 
 mod error;
 
@@ -8,9 +9,9 @@ pub use error::KeyboardError;
 use crate::connection::Connection;
 use crate::lock::KeyboardLock;
 use crate::lock::path::LockPath;
-use domain_driven_design_core::adapter::Adapter;
-use domain_driven_design_core::layer::{InfrastructureLayer, Layer};
-use domain_driven_design_core::port::{DrivenPort, Port};
+use domain_driven_design_application::adapter::Adapter;
+use domain_driven_design_application::layer::{InfrastructureLayer, Layer};
+use domain_driven_design_application::port::{DrivenPort, Port};
 use hidapi::HidApi;
 use wootswitch_application::keyboard;
 
@@ -51,7 +52,7 @@ impl keyboard::Keyboard for Keyboard {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use domain_driven_design_core::query::SynchronousQueryHandler;
+    use domain_driven_design_application::query::SynchronousQueryHandler;
     use std::env::var_os;
     use wootswitch_application::clock::tests::fixture::FixtureClock;
     use wootswitch_application::keyboard::Keyboard as KeyboardPort;

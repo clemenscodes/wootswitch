@@ -8,6 +8,7 @@
   lib,
   name,
   source,
+  tools,
 }:
 let
   workspace = craneLibrary.crateNameFromCargoToml { cargoToml = "${source}/Cargo.toml"; };
@@ -21,7 +22,7 @@ craneLibrary.buildPackage {
   preCheck = lib.optionalString endToEnd ''
     export HOME="$TMPDIR"
   '';
-  nativeBuildInputs = lib.optional (!endToEnd) cargo-nextest;
+  nativeBuildInputs = lib.optional (!endToEnd) cargo-nextest ++ tools;
   buildInputs = inputs;
   cargoExtraArgs =
     "--package ${name}"

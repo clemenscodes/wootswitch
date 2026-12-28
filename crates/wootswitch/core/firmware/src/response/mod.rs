@@ -1,6 +1,7 @@
 use crate::Firmware;
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
+use alloc::vec::Vec;
+use domain_driven_design_application::layer::{DomainLayer, Layer};
+use domain_driven_design_application::value_object::ValueObject;
 use wootswitch_core_profile::slot::ProfileSlot;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
@@ -51,6 +52,7 @@ impl Response {
 mod tests {
     use super::*;
     use crate::instruction::Instruction;
+    use alloc::vec;
 
     mod fixture {
         use super::*;

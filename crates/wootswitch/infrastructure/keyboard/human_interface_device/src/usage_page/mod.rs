@@ -1,17 +1,14 @@
-use crate::Firmware;
-use domain_driven_design_core::layer::{DomainLayer, Layer};
-use domain_driven_design_core::value_object::ValueObject;
+use domain_driven_design_application::layer::{InfrastructureLayer, Layer};
+use wootswitch_application::keyboard::firmware::Firmware;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Copy)]
-pub struct UsagePage {
+pub(crate) struct UsagePage {
     page_code: u16,
 }
 
 impl Layer for UsagePage {
-    type Layer = DomainLayer;
+    type Layer = InfrastructureLayer;
 }
-
-impl ValueObject for UsagePage {}
 
 impl From<u16> for UsagePage {
     fn from(page_code: u16) -> Self {
@@ -23,7 +20,7 @@ impl UsagePage {
     const STANDARD_PAGE_CODE: u16 = 0x1337;
     const ARM_PAGE_CODE: u16 = 0xFF55;
 
-    pub fn maybe_firmware(&self) -> Option<Firmware> {
+    pub(crate) fn maybe_firmware(&self) -> Option<Firmware> {
         match self.page_code {
             Self::STANDARD_PAGE_CODE => Some(Firmware::Standard),
             Self::ARM_PAGE_CODE => Some(Firmware::Arm),
