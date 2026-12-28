@@ -17,6 +17,7 @@ license = "MIT"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+warnings = "deny"
 
 [workspace.lints.clippy]
 
@@ -24,8 +25,8 @@ unsafe_code = "forbid"
 name = "wootswitch"
 
 [workspace.dependencies]
-clap = { version = "=4.6.6", features = ["derive"] }
-clap_complete = "=4.6.0"
+clap = { version = "=4.6.10", features = ["derive"] }
+clap_complete = "=4.6.12"
 domain_driven_design_application = { git = "https://github.com/clemenscodes/ddd" }
 hidapi = "=2.6.5"
 serde = { version = "=1.0.230", features = ["derive"] }

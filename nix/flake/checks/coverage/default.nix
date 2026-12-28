@@ -1,6 +1,7 @@
 {
   cargo-nextest,
   craneLibrary,
+  endToEnd,
   environment,
   features,
   gates,
@@ -8,8 +9,12 @@
   lib,
   name,
   source,
+  stdenv,
   tools,
 }:
+let
+  inherit (stdenv.hostPlatform.rust) cargoEnvVarTarget;
+in
 craneLibrary.mkCargoDerivation {
   inherit (craneLibrary.crateNameFromCargoToml { cargoToml = "${source}/Cargo.toml"; }) version;
   pname = "coverage-${name}";
@@ -25,6 +30,9 @@ craneLibrary.mkCargoDerivation {
   buildInputs = inputs;
   env = {
     NEXTEST_SHOW_PROGRESS = "counter";
+  }
+  // lib.optionalAttrs endToEnd {
+    "CARGO_TARGET_${cargoEnvVarTarget}_RUNNER" = "${gates}/bin/gates test";
   }
   // environment;
   buildPhaseCargoCommand = ''

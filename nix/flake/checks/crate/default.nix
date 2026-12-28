@@ -4,13 +4,16 @@
   endToEnd,
   environment,
   features,
+  gates,
   inputs,
   lib,
   name,
   source,
+  stdenv,
   tools,
 }:
 let
+  inherit (stdenv.hostPlatform.rust) cargoEnvVarTarget;
   workspace = craneLibrary.crateNameFromCargoToml { cargoToml = "${source}/Cargo.toml"; };
 in
 craneLibrary.buildPackage {
@@ -29,6 +32,9 @@ craneLibrary.buildPackage {
     + lib.optionalString (features != [ ]) " --features ${lib.concatStringsSep "," features}";
   env = {
     NEXTEST_SHOW_PROGRESS = "counter";
+  }
+  // lib.optionalAttrs endToEnd {
+    "CARGO_TARGET_${cargoEnvVarTarget}_RUNNER" = "${gates}/bin/gates test";
   }
   // environment;
   cargoTestCommand =
