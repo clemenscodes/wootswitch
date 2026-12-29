@@ -6,28 +6,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/vocabulary-noun-rule.sh",
-            "statusMessage": "Noun rule of the vocabulary"
-          }
-        ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/moon-cache-rule.sh",
-            "statusMessage": "Cache rule of moon"
-          },
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/moon-ci-relation-rule.sh",
-            "statusMessage": "Relation rule of moon ci --downstream deep --include-relations"
-          },
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/test-time-bound-rule.sh",
-            "statusMessage": "Time bound of tests"
+            "command": "direnv exec \"$CLAUDE_PROJECT_DIR\" gates hook",
+            "statusMessage": "Rules of the harness"
           }
         ]
       }

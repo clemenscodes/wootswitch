@@ -630,9 +630,10 @@ No `#[allow(...)]` and no `#![allow(...)]` anywhere, for any lint. A lint that f
 pointing out that the code is wrong, so the code changes.
 
 The workspace forbids `unsafe_code` in every crate. Where the owner admits `unsafe` for one crate,
-its manifest names lints of its own, its `unsafe` is in one module that wraps every unsafe call
-in a safe function, no raw handle leaves that module, and the conditions that make each call sound
-are written in its book. The gate `unsafe-code` refuses `unsafe` anywhere else.
+its manifest names lints of its own with `warnings = "deny"`, its `unsafe` is in one module that
+wraps every unsafe call in a safe function, no raw handle leaves that module, and the conditions
+that make each call sound are written in its book. The gate `unsafe-code` refuses `unsafe` anywhere
+else.
 
 `clippy::module_inception` is fixed by not nesting. `clippy::too_many_arguments` is fixed by a named
 struct. `dead_code` is fixed by removing the item or wiring it in. If a lint genuinely cannot be

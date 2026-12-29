@@ -32,6 +32,18 @@ tasks:
       - 'nix/**/*'
       - 'tests/**/*'
 
+  package_definition:
+    toolchain: 'system'
+    command: 'noop'
+    inputs:
+      - 'Cargo.toml'
+      - 'nix/**/*'
+    deps:
+      - target: '^production:package_definition'
+        cacheStrategy: 'hash'
+      - target: '^development:package_definition'
+        cacheStrategy: 'hash'
+
   nix/build/crate:
     toolchain: 'system'
     options:
@@ -67,6 +79,22 @@ tasks:
       - target: 'workspace:cargo_setting'
         cacheStrategy: 'hash'
       - target: 'workspace:gates_setting'
+        cacheStrategy: 'hash'
+    inputs: *test_inputs
+
+  nix/build/clippy:
+    toolchain: 'system'
+    options:
+      runInCI: false
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.clippy-$project'
+    deps:
+      - target: '~:sources'
+        cacheStrategy: 'hash'
+      - target: '^development:sources'
+        cacheStrategy: 'hash'
+      - target: 'workspace:flake'
+        cacheStrategy: 'hash'
+      - target: 'workspace:cargo_setting'
         cacheStrategy: 'hash'
     inputs: *test_inputs
 
@@ -122,6 +150,24 @@ tasks:
         cacheStrategy: 'hash'
     inputs: *test_inputs
 
+  cargo/clippy:
+    toolchain: 'system'
+    command: 'cargo clippy --release --locked --all-targets --package $project'
+    env:
+      CARGO_TARGET_DIR: '$workspaceRoot/target/moon/clippy'
+    options:
+      envOverride: true
+    deps:
+      - target: '~:sources'
+        cacheStrategy: 'hash'
+      - target: '^development:sources'
+        cacheStrategy: 'hash'
+      - target: 'workspace:toolchain'
+        cacheStrategy: 'hash'
+      - target: 'workspace:cargo_setting'
+        cacheStrategy: 'hash'
+    inputs: *test_inputs
+
   pure:
     options:
       runInCI: false
@@ -129,9 +175,11 @@ tasks:
     deps:
       - '~:nix/build/crate'
       - '~:nix/build/coverage'
+      - '~:nix/build/clippy'
 
   ci:
     inputs: []
     deps:
       - '~:cargo/crate'
       - '~:cargo/coverage'
+      - '~:cargo/clippy'

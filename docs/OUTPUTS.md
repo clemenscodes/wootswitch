@@ -7,6 +7,7 @@ that do not state the same thing. A row whose name contains `<crate>` is a row f
 | Output | Kind | What it is |
 |---|---|---|
 | `<crate>` | check | the crate, built and tested |
+| `clippy-<crate>` | check | the lints of clippy over the crate and its tests |
 | `coverage-<crate>` | check | the regions of the crate its tests reach |
 | `compilation-web_assembly-<core>` | check | the core, compiled for a target without the standard library |
 | `gates` | check | every gate that judges the tree |
@@ -17,7 +18,7 @@ that do not state the same thing. A row whose name contains `<crate>` is a row f
 | `default` | shell | the dev shell `wootswitch` |
 | `formatter` | formatter | the formatter of `nix fmt` |
 
-A crate that sets `connectedDevice` in its `nix/default.nix` has no check, as
+A crate that sets `connectedDevice` in its `nix/default.nix` has no check but `clippy-<crate>`, as
 `nix/flake/checks/README.md` states.
 
 Another crate that builds without the standard library adds a row of its own,

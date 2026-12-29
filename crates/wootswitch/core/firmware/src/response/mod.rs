@@ -75,6 +75,16 @@ mod tests {
     }
 
     #[test]
+    fn a_response_that_ends_in_front_of_its_payload_has_an_empty_payload() {
+        let responses = [&[1, 0xD1, 0xDA][..], &[1, 0xD1, 0xDA, 11, 0x88]]
+            .map(|bytes| Response::from(Vec::from(bytes)));
+
+        let payloads = responses.map(|response| response.payload().to_vec());
+
+        assert_eq!(payloads, [vec![], vec![]]);
+    }
+
+    #[test]
     fn a_response_echoes_its_instruction_in_front_of_its_payload() {
         let instruction = Instruction::ActiveProfile;
 

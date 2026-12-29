@@ -11,9 +11,15 @@ dependsOn:
 
 workspace:
   inheritedTasks:
-    exclude: ['nix/build/crate', 'nix/build/coverage', 'pure']
+    exclude: ['nix/build/crate', 'nix/build/coverage']
 
 tasks:
+  pure:
+    options:
+      mergeDeps: 'replace'
+    deps:
+      - '~:nix/build/clippy'
+
   cargo/crate:
     command: 'cargo test --release --locked --tests --package $project'
     env:

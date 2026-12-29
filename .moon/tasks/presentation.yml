@@ -1,0 +1,23 @@
+$schema: '../cache/schemas/tasks.json'
+
+inheritedBy:
+  tags: ['presentation']
+
+tasks:
+  nix/build/presentation:
+    toolchain: 'system'
+    command: 'nix build --no-link --print-build-logs .#checks.x86_64-linux.$project'
+    deps:
+      - target: '~:package_definition'
+        cacheStrategy: 'hash'
+      - target: 'workspace:toolchain'
+        cacheStrategy: 'hash'
+      - target: 'workspace:cargo_setting'
+        cacheStrategy: 'hash'
+    inputs:
+      - '/nix/flake/checks/**/*'
+      - '/nix/lib/**/*'
+
+  ci:
+    deps:
+      - '~:nix/build/presentation'

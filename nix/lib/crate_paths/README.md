@@ -12,7 +12,9 @@ beside them the `Cargo.toml`, the `Cargo.lock` and the `.config/nextest.toml` of
 The `nix/default.nix` of a crate names by hand only what Cargo does not name:
 
 - `compilationPaths`, what compiling the crate reads besides its manifest and its sources, such as
-  its `build.rs`, the shaders that build script reads, or `.cargo/config.toml` for the browser.
+  its `build.rs`, the shaders that build script reads, a file outside `src` that a source embeds with
+  `include_str!`, or `.cargo/config.toml` for the browser. The gate `embedding` refuses an embedded
+  file neither list names.
   Every crate that reaches the crate receives these paths as well, because it compiles the crate
   too.
 - `testPaths`, what the tests of the crate read, such as its `tests` or the `assets` of a

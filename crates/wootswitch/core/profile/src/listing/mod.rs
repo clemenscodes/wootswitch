@@ -164,6 +164,19 @@ mod tests {
     }
 
     #[test]
+    fn the_first_and_the_last_ordinal_select_the_first_and_the_last_profile() {
+        let profile_listing = fixture::listing_factory(&["Coding"; 8], Some(0));
+
+        let slots = [1, 8].map(|ordinal| {
+            profile_listing
+                .try_select_profile(&ProfileSelection::Ordinal { ordinal })
+                .map(Profile::profile_slot)
+        });
+
+        assert_eq!(slots, [0, 7].map(ProfileSlot::from).map(Ok));
+    }
+
+    #[test]
     fn an_ordinal_of_zero_or_beyond_the_profiles_is_an_error() {
         let profile_listing = fixture::listing_factory(&["Coding", "CS2"], Some(0));
 

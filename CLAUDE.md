@@ -13,8 +13,8 @@ rule of this repository, and it is not negotiable.
 - Where no noun fits, the name in the code is wrong: rename the code, and never admit the word.
 
 Before you add or change a term or an identifier, read "The first rule" and the rules of naming in
-`docs/STYLE.md`. The hook `.claude/hooks/vocabulary-noun-rule.sh` repeats this rule whenever an
-agent touches the vocabulary.
+`docs/STYLE.md`. The hook `gates hook` repeats this rule whenever an agent touches the
+vocabulary.
 
 ## Design for the finished product, never for today
 
@@ -41,15 +41,14 @@ serves today is wrong, however little it is.
   claim is void.
 - **`moon ci --downstream deep --include-relations` is the gate, and nothing else counts.** Every
   text names the command with both flags, and every run passes both; without them moon skips the
-  tests of every crate a change reaches, and the hook `.claude/hooks/moon-ci-relation-rule.sh`
-  stops it. Only its exit code says whether the tree is green. No single crate, no single gate and
+  tests of every crate a change reaches, and the hook `gates hook` stops it. Only its exit code says whether the tree is green. No single crate, no single gate and
   no run of tests replaces it.
 - **Never run moon with `--force`.** A cached result is a result. The hook
-  `.claude/hooks/moon-cache-rule.sh` stops it. Do not run a gate again without a change since its
+  `gates hook` stops it. Do not run a gate again without a change since its
   last run.
 - **Never run `cargo test`.** It has no time bound. Run tests with
   `cargo nextest run --profile debug` or through moon: `.config/nextest.toml` ends every test after
-  20 seconds. The hook `.claude/hooks/test-time-bound-rule.sh` stops `cargo test`.
+  20 seconds. The hook `gates hook` stops `cargo test`.
 - **`nextest` runs pure unit tests and nothing else.** A unit test starts no program and touches no
   infrastructure. A test against a browser, a display server, a GPU, a database or any real service
   is an end-to-end test: the default filter of `.config/nextest.toml` leaves its crate out.

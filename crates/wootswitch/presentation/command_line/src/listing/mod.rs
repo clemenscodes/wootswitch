@@ -50,4 +50,14 @@ mod tests {
         let expectation = "  Profile 1: Coding\n* Profile 2: CS2 (current)";
         assert_eq!(listing_text.to_string(), expectation);
     }
+
+    #[test]
+    fn a_listing_without_an_active_profile_marks_no_line() {
+        let profile_listing = listing_factory(None);
+
+        let listing_text = ListingText::from(&profile_listing);
+
+        let expectation = "  Profile 1: Coding\n  Profile 2: CS2";
+        assert_eq!(listing_text.to_string(), expectation);
+    }
 }
